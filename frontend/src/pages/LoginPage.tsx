@@ -11,7 +11,6 @@ import {
   User,
   Mail,
   ShieldCheck,
-  GraduationCap,
   Clock,
 } from 'lucide-react';
 import type { UserProfile } from '../types';
@@ -310,16 +309,6 @@ export default function LoginPage({ initialMode }: AuthPageProps) {
     } finally {
       setRegLoading(false);
     }
-  };
-
-  const fillDemoAdmin = () => {
-    setLoginIdentifier('admin');
-    setLoginPassword('admin123');
-  };
-
-  const fillDemoSantri = () => {
-    setLoginIdentifier('ahmad_hifzh');
-    setLoginPassword('santri123');
   };
 
   return (
@@ -637,7 +626,7 @@ export default function LoginPage({ initialMode }: AuthPageProps) {
                         required
                         value={loginIdentifier}
                         onChange={(e) => setLoginIdentifier(e.target.value)}
-                        placeholder="Contoh: ahmad_hifzh atau admin"
+                        placeholder="Masukkan username atau email"
                         className="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:ring-2 focus:ring-emerald-500 transition-all shadow-2xs"
                       />
                       <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
@@ -664,29 +653,6 @@ export default function LoginPage({ initialMode }: AuthPageProps) {
                         className="absolute right-3.5 top-3 text-slate-400 hover:text-slate-600 focus:outline-hidden cursor-pointer"
                       >
                         {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Clean 1-Click Demo Testing Buttons (Zero Badges) */}
-                  <div className="pt-1">
-                    <p className="text-[11px] text-slate-400 mb-1.5 font-medium">Akses Pengujian Cepat:</p>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <button
-                        type="button"
-                        onClick={fillDemoAdmin}
-                        className="py-2 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
-                      >
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                        <span>Admin Demo</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={fillDemoSantri}
-                        className="py-2 px-3 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
-                      >
-                        <GraduationCap className="w-3.5 h-3.5 text-slate-500" />
-                        <span>Santri Demo</span>
                       </button>
                     </div>
                   </div>
@@ -1106,26 +1072,6 @@ export default function LoginPage({ initialMode }: AuthPageProps) {
                         {showLoginPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       </button>
                     </div>
-                  </div>
-
-                  {/* Subtle Demo Buttons */}
-                  <div className="pt-1 grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={fillDemoAdmin}
-                      className="py-1.5 px-2 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-700 flex items-center justify-center space-x-1 hover:bg-slate-50"
-                    >
-                      <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-                      <span>Admin Demo</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={fillDemoSantri}
-                      className="py-1.5 px-2 rounded-lg border border-slate-200 text-[11px] font-semibold text-slate-700 flex items-center justify-center space-x-1 hover:bg-slate-50"
-                    >
-                      <GraduationCap className="w-3.5 h-3.5 text-slate-500" />
-                      <span>Santri Demo</span>
-                    </button>
                   </div>
 
                   <button
