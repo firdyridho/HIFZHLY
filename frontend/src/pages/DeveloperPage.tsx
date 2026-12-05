@@ -9,7 +9,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowLeft, ArrowUpRight, Mail } from 'lucide-react';
-import Lenis from 'lenis';
+import { lenisScrollTo } from '../lib/lenis';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -134,27 +134,10 @@ export default function DeveloperPage() {
 
   const [imgErrors, setImgErrors] = useState<Record<string, boolean>>({});
 
-  // ── Lenis per-page smooth scroll (not global to avoid conflict with App.tsx) ──
+  // Sync ScrollTrigger on mount with global Lenis engine
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.4,
-      easing: (t: number) => 1 - Math.pow(1 - t, 4),
-      smoothWheel: true,
-    });
-
-    // Tie Lenis raf to ScrollTrigger
-    lenis.on('scroll', ScrollTrigger.update);
-
-    const raf = (time: number) => {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    };
-    const id = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(id);
-      lenis.destroy();
-    };
+    const id = requestAnimationFrame(() => ScrollTrigger.refresh());
+    return () => cancelAnimationFrame(id);
   }, []);
 
   // ── GSAP Cinematic Scroll Animations ──────────────────────────────────────
@@ -747,8 +730,8 @@ export default function DeveloperPage() {
             </p>
             <button
               type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-              className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors inline-flex items-center gap-2"
+              onClick={() => lenisScrollTo(0)}
+              className="text-xs font-bold uppercase tracking-widest text-slate-400 hover:text-slate-900 transition-colors inline-flex items-center gap-2 cursor-pointer"
             >
               Ke atas
               <span className="inline-block rotate-[-90deg]">

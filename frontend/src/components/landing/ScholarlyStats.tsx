@@ -1,75 +1,118 @@
-import { motion } from 'framer-motion';
-import { Activity, ShieldCheck, Clock, Award } from 'lucide-react';
-import { InteractiveCard } from '@/components/lightswind/interactive-card';
+/**
+ * ScholarlyStats — Color-blocked 2x2 architectural tone mosaic
+ * Zero icon boxes, zero pill badges, zero resting shadows.
+ * Animated via GSAP ScrollTrigger clip-path shutter + rolling tabular counter in LandingPage.
+ */
 
 export default function ScholarlyStats() {
   const STATS = [
     {
-      value: '5.75%',
+      target: '5.75',
+      suffix: '%',
+      decimals: 2,
+      prefix: '',
       label: 'Word Error Rate (WER)',
-      desc: 'Tingkat akurasi tinggi model Whisper fine-tuned pada bacaan tartil standar.',
-      icon: Activity,
-      color: 'rgba(16, 185, 129, 0.22)',
+      desc: 'Presisi model Whisper fine-tuned khusus fonetik dan makhraj bacaan tartil.',
+      bgClass: 'bg-[#043D2E] text-white',
+      mutedClass: 'text-emerald-200/80',
+      labelClass: 'text-emerald-300',
     },
     {
-      value: '47.3%',
+      target: '47.3',
+      suffix: '%',
+      decimals: 1,
+      prefix: '+',
       label: 'Retensi Memori Terbukti',
-      desc: 'Meta-analisis 254 studi membuktikan keunggulan pengulangan berjarak (Cepeda et al.).',
-      icon: Award,
-      color: 'rgba(20, 184, 166, 0.22)',
+      desc: 'Keunggulan pengulangan berjarak adaptif berdasarkan meta-analisis 254 riset kognitif.',
+      bgClass: 'bg-[#0F172A] text-white',
+      mutedClass: 'text-slate-300',
+      labelClass: 'text-emerald-400',
     },
     {
-      value: '< 3 Detik',
+      target: '3',
+      suffix: ' dtk',
+      decimals: 0,
+      prefix: '< ',
       label: 'Umpan Balik Instan',
-      desc: 'Waktu evaluasi Levenshtein per ayat memastikan alur talaqqi mandiri tetap mengalir.',
-      icon: Clock,
-      color: 'rgba(14, 165, 233, 0.22)',
+      desc: 'Kecepatan penyelarasan Levenshtein per ayat menjaga kekhusyukan alur talaqqi.',
+      bgClass: 'bg-slate-200/80 text-slate-900',
+      mutedClass: 'text-slate-600',
+      labelClass: 'text-emerald-900',
     },
     {
-      value: '100% Resmi',
+      target: '100',
+      suffix: '%',
+      decimals: 0,
+      prefix: '',
       label: 'Mushaf Standar Kemenag',
-      desc: 'Naskah resmi EQuran.id API v2 dan pemetaan Mutasyabihat Tarteel QUL.',
-      icon: ShieldCheck,
-      color: 'rgba(245, 158, 11, 0.22)',
+      desc: 'Rasm Utsmani resmi EQuran.id v2 terintegrasi peta Mutasyabihat Tarteel QUL.',
+      bgClass: 'bg-emerald-800 text-white',
+      mutedClass: 'text-emerald-100/85',
+      labelClass: 'text-emerald-200',
     },
   ];
 
   return (
-    <section className="py-16 bg-white border-y border-slate-200/80">
-      <div className="max-w-6xl mx-auto px-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {STATS.map((stat, idx) => {
-            const Icon = stat.icon;
-            return (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.5, delay: idx * 0.1, ease: [0.22, 1, 0.36, 1] }}
-                className="flex"
+    <section
+      aria-labelledby="stats-heading"
+      className="stats-mosaic-section py-20 sm:py-28 bg-[#FAF9F6] text-slate-900 overflow-x-clip"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+          {/* Left Narrative Anchor */}
+          <div className="lg:col-span-5 flex flex-col justify-between space-y-6">
+            <div className="space-y-4">
+              <h2
+                id="stats-heading"
+                className="stats-heading-reveal text-3xl sm:text-4xl lg:text-[44px] font-black text-slate-900 tracking-tight leading-[1.08]"
               >
-                <InteractiveCard
-                  InteractiveColor={stat.color}
-                  borderRadius="20px"
-                  rotationFactor={0.2}
-                  className="p-6 flex flex-col justify-between h-full space-y-3"
-                  containerClassName="h-full"
-                >
-                  <div className="flex items-center space-x-2 text-slate-500">
-                    <Icon className="w-4 h-4 text-emerald-700" />
-                    <span className="text-xs font-semibold text-slate-700">{stat.label}</span>
+                Presisi Algoritma, Terukur Secara Ilmiah.
+              </h2>
+              <p className="stats-desc-reveal text-base sm:text-[17px] text-slate-600 leading-relaxed max-w-[44ch]">
+                Setiap baris kode di Hifzhly dirancang untuk menggantikan kira-kira dalam murojaah dengan perhitungan retensi dan keselarasan fonetik yang bisa diaudit.
+              </p>
+            </div>
+
+            <div className="pt-4">
+              <p className="text-[14px] font-semibold text-slate-800">
+                Standar Rujukan Ilmiah
+              </p>
+              <p className="text-[14px] text-slate-500 mt-1 leading-relaxed max-w-[40ch]">
+                Menggabungkan Distributed Practice (Cepeda et al.), Free Spaced Repetition Scheduler (FSRS), dan standar pentashihan LPMQ.
+              </p>
+            </div>
+          </div>
+
+          {/* Right 2x2 Tonal Color-Blocked Mosaic */}
+          <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 rounded-3xl overflow-hidden">
+            {STATS.map((stat, idx) => (
+              <div
+                key={idx}
+                className={`stats-mosaic-tile p-7 sm:p-8 flex flex-col justify-between min-h-[210px] sm:min-h-[240px] ${stat.bgClass}`}
+              >
+                <div className="space-y-2">
+                  <div className="text-[clamp(2.5rem,4.5vw,3.75rem)] font-black tracking-tight leading-none tabular-nums">
+                    {stat.prefix && <span>{stat.prefix}</span>}
+                    <span
+                      className="stats-counter-num"
+                      data-target={stat.target}
+                      data-decimals={stat.decimals}
+                    >
+                      {stat.target}
+                    </span>
+                    {stat.suffix && <span>{stat.suffix}</span>}
                   </div>
-                  <div className="text-3xl font-black text-slate-900 tracking-tight font-mono">
-                    {stat.value}
-                  </div>
-                  <p className="text-xs text-slate-500 leading-relaxed">
-                    {stat.desc}
+                  <p className={`text-sm font-bold ${stat.labelClass}`}>
+                    {stat.label}
                   </p>
-                </InteractiveCard>
-              </motion.div>
-            );
-          })}
+                </div>
+
+                <p className={`text-[14px] leading-relaxed mt-6 ${stat.mutedClass}`}>
+                  {stat.desc}
+                </p>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </section>

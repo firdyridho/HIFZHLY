@@ -1,6 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Play, Pause, RotateCcw, CheckCircle2, AlertTriangle, ShieldCheck } from 'lucide-react';
-import { InteractiveCard } from '@/components/lightswind/interactive-card';
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  CheckCircle2,
+  AlertTriangle,
+  ShieldCheck,
+} from 'lucide-react';
 
 interface RecitationWord {
   arabic: string;
@@ -11,7 +17,7 @@ interface RecitationWord {
 }
 
 const ACCURATE_WORDS: RecitationWord[] = [
-  { arabic: 'عَمَّ', transliteration: "'Amma", rule: "Ghunnah Musyaddadah", status: 'pending' },
+  { arabic: 'عَمَّ', transliteration: "'Amma", rule: 'Ghunnah Musyaddadah', status: 'pending' },
   { arabic: 'يَتَسَآءَلُونَ', transliteration: 'Yatasaa-aluun', rule: 'Madd Wajib Muttashil', status: 'pending' },
   { arabic: 'عَنِ', transliteration: "'Ani", rule: 'Harf Jar', status: 'pending' },
   { arabic: 'النَّبَإِ', transliteration: 'An-Naba-i', rule: 'Al-Syamsiyyah', status: 'pending' },
@@ -19,13 +25,13 @@ const ACCURATE_WORDS: RecitationWord[] = [
 ];
 
 const MISTAKE_SIMULATION_WORDS: RecitationWord[] = [
-  { arabic: 'عَمَّ', transliteration: "'Amma", rule: "Ghunnah Musyaddadah", status: 'pending' },
-  { 
-    arabic: 'يَتَسَآءَلُونَ', 
-    transliteration: 'Yatasaa-aluu (Keliru: Huruf Nun hilang)', 
-    rule: 'Madd Wajib Muttashil', 
+  { arabic: 'عَمَّ', transliteration: "'Amma", rule: 'Ghunnah Musyaddadah', status: 'pending' },
+  {
+    arabic: 'يَتَسَآءَلُونَ',
+    transliteration: 'Yatasaa-aluu',
+    rule: 'Madd Wajib Muttashil',
     status: 'pending',
-    mistakeInfo: 'Pelafalan: يَتَسَاءَلُ (Delesi huruf akhir نَ)' 
+    mistakeInfo: 'Pelafalan: يَتَسَاءَلُ (Huruf nun akhir terlewat)',
   },
   { arabic: 'عَنِ', transliteration: "'Ani", rule: 'Harf Jar', status: 'pending' },
   { arabic: 'النَّبَإِ', transliteration: 'An-Naba-i', rule: 'Al-Syamsiyyah', status: 'pending' },
@@ -38,26 +44,24 @@ export default function HeroSandbox() {
   const [currentWordIndex, setCurrentWordIndex] = useState(0);
   const [accuracyScore, setAccuracyScore] = useState(0);
   const [isCompleted, setIsCompleted] = useState(false);
-  const [activeTooltip, setActiveTooltip] = useState<number | null>(null);
+  const [inspectedWordIdx, setInspectedWordIdx] = useState<number | null>(null);
 
   const words = simulationMode === 'accurate' ? ACCURATE_WORDS : MISTAKE_SIMULATION_WORDS;
   const targetScore = simulationMode === 'accurate' ? 98.8 : 84.5;
 
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    if (!isPlaying || isCompleted) return;
 
-    if (isPlaying && !isCompleted) {
-      timer = setTimeout(() => {
-        if (currentWordIndex < words.length) {
-          setCurrentWordIndex((prev) => prev + 1);
-          const progressRatio = (currentWordIndex + 1) / words.length;
-          setAccuracyScore(Math.round(progressRatio * targetScore * 10) / 10);
-        } else {
-          setIsCompleted(true);
-          setIsPlaying(false);
-        }
-      }, 950);
-    }
+    const timer = setTimeout(() => {
+      if (currentWordIndex < words.length) {
+        setCurrentWordIndex((prev) => prev + 1);
+        const progressRatio = (currentWordIndex + 1) / words.length;
+        setAccuracyScore(Math.round(progressRatio * targetScore * 10) / 10);
+      } else {
+        setIsCompleted(true);
+        setIsPlaying(false);
+      }
+    }, 950);
 
     return () => clearTimeout(timer);
   }, [isPlaying, currentWordIndex, isCompleted, words.length, targetScore]);
@@ -67,7 +71,7 @@ export default function HeroSandbox() {
     setAccuracyScore(0);
     setIsCompleted(false);
     setIsPlaying(true);
-    setActiveTooltip(null);
+    setInspectedWordIdx(null);
   };
 
   const toggleMode = (mode: 'accurate' | 'mistake') => {
@@ -76,66 +80,77 @@ export default function HeroSandbox() {
     setAccuracyScore(0);
     setIsCompleted(false);
     setIsPlaying(true);
-    setActiveTooltip(null);
+    setInspectedWordIdx(null);
   };
 
+  const activeWordIndexToShow =
+    inspectedWordIdx !== null
+      ? inspectedWordIdx
+      : isPlaying && currentWordIndex < words.length
+        ? currentWordIndex
+        : words.length - 1;
+
+  const inspectedWord = words[activeWordIndexToShow] || words[0];
+  const inspectedIsMistake = simulationMode === 'mistake' && activeWordIndexToShow === 1;
+
   return (
-    <InteractiveCard
-      InteractiveColor="rgba(16, 185, 129, 0.28)"
-      borderRadius="28px"
-      rotationFactor={0.18}
-      containerClassName="w-full max-w-lg lg:max-w-xl shadow-2xl shadow-slate-200/60"
-      className="p-5 sm:p-7 relative overflow-hidden"
+    <div
+      data-ui="true"
+      className="w-full max-w-xl bg-white text-slate-900 rounded-3xl p-4 sm:p-6"
     >
-      {/* Top Banner Status Bar */}
-      <div className="flex items-center justify-between pb-4 mb-5 border-b border-slate-100">
-        <div className="flex items-center space-x-2.5">
-          <span className="relative flex h-2.5 w-2.5">
-            {isPlaying && (
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            )}
-            <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${isPlaying ? 'bg-emerald-600' : 'bg-slate-400'}`} />
+      {/* Top Status & Live Audio Waveform Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3">
+        <div className="flex items-center gap-2 min-w-0">
+          <span
+            className={`w-2.5 h-2.5 rounded-full shrink-0 transition-colors duration-200 ${
+              isPlaying ? 'bg-emerald-600' : 'bg-slate-400'
+            }`}
+          />
+          <span className="text-[13px] font-semibold text-slate-900 truncate">
+            {isPlaying
+              ? 'Menyimak Pelafalan...'
+              : isCompleted
+                ? 'Evaluasi Selesai'
+                : 'Simulasi Dijeda'}
           </span>
-          <span className="text-xs font-semibold text-slate-800 tracking-tight">
-            {isPlaying ? 'Sedang Mengevaluasi Suara...' : isCompleted ? 'Evaluasi AI Selesai' : 'Simulasi Dijeda'}
-          </span>
-          <span className="text-[11px] text-slate-400 font-mono hidden sm:inline-block">
+          <span className="text-[12px] text-slate-400 hidden sm:inline">
             16 kHz Mono
           </span>
         </div>
 
-        {/* Audio Waveform Visualization */}
-        <div className="flex items-end space-x-1 h-5 px-2">
+        {/* Waveform Bars */}
+        <div className="flex items-end space-x-1 h-5 px-1 shrink-0" aria-hidden="true">
           {[40, 75, 55, 95, 60, 85, 45, 100, 65, 80, 50, 70].map((h, i) => (
             <span
               key={i}
-              className={`w-0.5 rounded-full transition-all duration-300 ${
-                isPlaying ? 'bg-emerald-600' : 'bg-slate-300'
+              className={`w-0.5 rounded-full transition-[height,background-color] duration-200 ${
+                isPlaying ? 'bg-emerald-700' : 'bg-slate-300'
               }`}
               style={{
-                height: isPlaying ? `${Math.max(20, (h * ((i + currentWordIndex) % 3 + 1)) / 3)}%` : '20%',
+                height: isPlaying
+                  ? `${Math.max(20, (h * (((i + currentWordIndex) % 3) + 1)) / 3)}%`
+                  : '20%',
               }}
             />
           ))}
         </div>
       </div>
 
-      {/* Recitation Info Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-4 gap-2 text-xs text-slate-500">
-        <div className="flex items-center space-x-1.5">
-          <span className="font-semibold text-slate-800">QS. An-Naba' [78: 1-2]</span>
-          <span className="text-slate-300">•</span>
+      {/* Surah Label & Mode Switcher */}
+      <div className="flex flex-wrap items-center justify-between gap-2.5 mb-4 text-[13px] text-slate-600">
+        <div className="flex items-center gap-1.5">
+          <span className="font-bold text-slate-900">QS. An-Naba' [78: 1–2]</span>
+          <span className="text-slate-300">·</span>
           <span>Juz 'Amma</span>
         </div>
 
-        {/* Simulation Scenario Switcher */}
-        <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200 self-start sm:self-auto">
+        <div className="flex items-center bg-slate-100 p-0.5 rounded-lg border border-slate-200">
           <button
             type="button"
             onClick={() => toggleMode('accurate')}
-            className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all ${
+            className={`px-2.5 py-1 text-[12px] font-semibold rounded-md transition-colors cursor-pointer ${
               simulationMode === 'accurate'
-                ? 'bg-white text-emerald-800 shadow-xs'
+                ? 'bg-white text-emerald-900'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -144,9 +159,9 @@ export default function HeroSandbox() {
           <button
             type="button"
             onClick={() => toggleMode('mistake')}
-            className={`px-2.5 py-1 text-[11px] font-semibold rounded-md transition-all ${
+            className={`px-2.5 py-1 text-[12px] font-semibold rounded-md transition-colors cursor-pointer ${
               simulationMode === 'mistake'
-                ? 'bg-white text-emerald-800 shadow-xs'
+                ? 'bg-white text-emerald-900'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -155,93 +170,113 @@ export default function HeroSandbox() {
         </div>
       </div>
 
-      {/* Interactive Quranic Sandbox Display (Amiri Quran) */}
-      <div className="bg-slate-50/70 rounded-2xl border border-slate-200/80 p-5 sm:p-6 mb-5 text-center relative">
-        <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-4 font-quran text-3xl sm:text-4xl text-slate-800 select-none leading-loose" dir="rtl">
+      {/* Quranic Verse Interactive Stage (Fully Contained — Zero Horizontal Clipping on 360px!) */}
+      <div className="bg-slate-50 rounded-2xl border border-slate-200/80 p-4 sm:p-5 mb-4">
+        <div
+          className="flex flex-wrap items-center justify-center gap-x-2 sm:gap-x-3 gap-y-3 font-quran text-3xl sm:text-4xl text-slate-900 select-none leading-[2.1] text-center"
+          dir="rtl"
+        >
           {words.map((item, index) => {
             const isWordActive = index === currentWordIndex && isPlaying;
             const isWordEvaluated = index < currentWordIndex || isCompleted;
             const isMistake = simulationMode === 'mistake' && index === 1;
+            const isInspected = inspectedWordIdx === index;
 
-            let badgeClass = 'text-slate-400 bg-transparent';
+            let wordClass = 'text-slate-400 bg-transparent';
             if (isWordActive) {
-              badgeClass = 'text-emerald-900 bg-emerald-100/90 ring-2 ring-emerald-500/50 scale-105';
+              wordClass = 'text-emerald-950 bg-emerald-100 ring-2 ring-emerald-600';
             } else if (isWordEvaluated) {
-              if (isMistake) {
-                badgeClass = 'text-rose-900 bg-rose-100 ring-1 ring-rose-400';
-              } else {
-                badgeClass = 'text-slate-900 bg-white shadow-xs border border-slate-200/60';
-              }
+              wordClass = isMistake
+                ? 'text-rose-950 bg-rose-100 ring-1 ring-rose-400'
+                : 'text-slate-900 bg-white border border-slate-200/80';
+            }
+
+            if (isInspected && !isWordActive) {
+              wordClass += ' ring-2 ring-slate-900';
             }
 
             return (
-              <div key={index} className="relative inline-block group">
-                <span
-                  onMouseEnter={() => setActiveTooltip(index)}
-                  onMouseLeave={() => setActiveTooltip(null)}
-                  className={`inline-block px-3 py-1 rounded-xl cursor-pointer transition-all duration-300 ${badgeClass}`}
+              <span key={index} className="inline-flex items-center">
+                <button
+                  type="button"
+                  onClick={() => setInspectedWordIdx(index)}
+                  onMouseEnter={() => setInspectedWordIdx(index)}
+                  onMouseLeave={() => setInspectedWordIdx(null)}
+                  className={`px-2.5 sm:px-3 py-0.5 rounded-xl cursor-pointer transition-colors duration-200 ${wordClass}`}
+                  aria-label={`Periksa kata ${item.transliteration}`}
                 >
                   {item.arabic}
-                </span>
-
+                </button>
                 {index === 1 && (
-                  <span className="inline-block text-amber-600/80 mx-2 text-2xl font-sans" title="Akhir Ayat 1">
+                  <span
+                    className="inline-block text-amber-700 mx-1.5 text-xl sm:text-2xl font-sans"
+                    title="Akhir Ayat 1"
+                  >
                     ۝١
                   </span>
                 )}
                 {index === 4 && (
-                  <span className="inline-block text-amber-600/80 mx-2 text-2xl font-sans" title="Akhir Ayat 2">
+                  <span
+                    className="inline-block text-amber-700 mx-1.5 text-xl sm:text-2xl font-sans"
+                    title="Akhir Ayat 2"
+                  >
                     ۝٢
                   </span>
                 )}
-
-                {(activeTooltip === index || isWordActive) && (
-                  <div
-                    className="absolute z-20 bottom-full left-1/2 -translate-x-1/2 mb-2 w-48 p-2 bg-slate-900 text-white rounded-lg text-[11px] font-sans text-left shadow-xl pointer-events-none transition-all duration-200"
-                    dir="ltr"
-                  >
-                    <div className="flex items-center justify-between pb-1 mb-1 border-b border-slate-700">
-                      <span className="font-semibold text-emerald-400">{item.transliteration}</span>
-                      {isMistake ? (
-                        <span className="text-rose-400 font-medium text-[10px]">Perlu Koreksi</span>
-                      ) : (
-                        <span className="text-emerald-300 font-medium text-[10px]">Tepat</span>
-                      )}
-                    </div>
-                    <p className="text-slate-300 text-[10px] leading-tight">
-                      {item.mistakeInfo || `Kaidah: ${item.rule}`}
-                    </p>
-                  </div>
-                )}
-              </div>
+              </span>
             );
           })}
         </div>
 
-        <p className="text-xs text-slate-500 mt-3 pt-3 border-t border-slate-200/60 italic font-sans">
+        {/* Inline Responsive Word Inspection Panel (Never clips outside 360px screens!) */}
+        <div className="mt-4 p-3 rounded-xl bg-white flex flex-wrap items-center justify-between gap-2 text-left text-[13px]">
+          <div className="min-w-0 flex-1">
+            <span className="font-bold text-slate-900 mr-2">
+              {inspectedWord.transliteration}
+            </span>
+            <span className="text-slate-600">
+              {inspectedWord.mistakeInfo || inspectedWord.rule}
+            </span>
+          </div>
+          <span
+            className={`text-[12px] font-bold shrink-0 ${
+              inspectedIsMistake ? 'text-rose-700' : 'text-emerald-800'
+            }`}
+          >
+            {inspectedIsMistake ? 'Perlu Koreksi' : 'Presisi'}
+          </span>
+        </div>
+
+        <p className="text-[13px] text-slate-500 mt-2.5 leading-relaxed font-sans">
           "Tentang apakah mereka saling bertanya-tanya? Tentang berita yang besar (hari berbangkit)."
         </p>
       </div>
 
-      {/* Live AI Metric Counters */}
-      <div className="grid grid-cols-3 gap-3 mb-5 text-center font-sans">
-        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-          <span className="block text-[11px] text-slate-600 font-medium">Akurasi Kata</span>
-          <span className="text-base sm:text-lg font-bold text-slate-900 tabular-nums">
+      {/* Live AI Metrics (Responsive Grid) */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 mb-4 text-center font-sans">
+        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 min-w-0">
+          <span className="block text-[12px] text-slate-500 font-medium truncate">
+            Akurasi
+          </span>
+          <span className="text-sm sm:text-lg font-bold text-slate-900 tabular-nums">
             {accuracyScore}%
           </span>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-          <span className="block text-[11px] text-slate-600 font-medium">Algoritma</span>
-          <span className="text-base sm:text-lg font-bold text-slate-900">
+        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 min-w-0">
+          <span className="block text-[12px] text-slate-500 font-medium truncate">
+            Algoritma
+          </span>
+          <span className="text-sm sm:text-lg font-bold text-slate-900 truncate block">
             Levenshtein
           </span>
         </div>
 
-        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
-          <span className="block text-[11px] text-slate-600 font-medium">Jadwal SRS</span>
-          <span className="text-base sm:text-lg font-bold text-emerald-700">
+        <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100 min-w-0">
+          <span className="block text-[12px] text-slate-500 font-medium truncate">
+            Jadwal SRS
+          </span>
+          <span className="text-sm sm:text-lg font-bold text-emerald-800 tabular-nums">
             {simulationMode === 'accurate' ? '+3 Hari' : '+1 Hari'}
           </span>
         </div>
@@ -249,41 +284,41 @@ export default function HeroSandbox() {
 
       {isCompleted && (
         <div
-          className={`p-3 rounded-xl mb-5 flex items-center space-x-2.5 text-xs transition-all duration-300 ${
+          className={`p-3 rounded-xl mb-4 flex items-start gap-2.5 text-[13px] ${
             simulationMode === 'accurate'
-              ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-              : 'bg-amber-50 text-amber-900 border border-amber-200'
+              ? 'bg-emerald-50 text-emerald-950 border border-emerald-200'
+              : 'bg-amber-50 text-amber-950 border border-amber-200'
           }`}
         >
           {simulationMode === 'accurate' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
           ) : (
-            <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+            <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           )}
           <p className="leading-snug">
             {simulationMode === 'accurate'
-              ? 'Hafalan sangat lancar dan makhraj tepat. Ayat ini diproyeksikan otomatis ke interval review 3 hari berikutnya.'
-              : 'Terdeteksi 1 ketidaksesuaian fonetik pada ayat 1. Jadwal murojaah diatur besok pagi untuk memperkuat ingatan.'}
+              ? 'Hafalan lancar dan makhraj tepat. Ayat diproyeksikan otomatis ke interval review 3 hari berikutnya.'
+              : 'Terdeteksi 1 ketidaksesuaian fonetik pada ayat 1. Jadwal murojaah diatur besok pagi untuk penguatan.'}
           </p>
         </div>
       )}
 
-      {/* Interactive Controls Bar */}
-      <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs text-slate-600 font-sans">
-        <div className="flex items-center space-x-2">
+      {/* Controls Bar (Flex Wrap Prevents 360px Cramping) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 text-[13px] text-slate-600 font-sans">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setIsPlaying(!isPlaying)}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-medium transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold transition-colors cursor-pointer"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>{isPlaying ? 'Jeda' : 'Lanjutkan'}</span>
+            <span>{isPlaying ? 'Jeda' : 'Putar'}</span>
           </button>
 
           <button
             type="button"
             onClick={handleRestart}
-            className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 font-medium transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold transition-colors cursor-pointer"
             title="Ulangi simulasi dari awal"
           >
             <RotateCcw className="w-3.5 h-3.5" />
@@ -291,11 +326,11 @@ export default function HeroSandbox() {
           </button>
         </div>
 
-        <div className="flex items-center space-x-1 text-[11px] text-slate-600">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-700" />
-          <span>Privasi Suara Memory-Only</span>
+        <div className="flex items-center gap-1.5 text-[12px] text-slate-600">
+          <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+          <span>Suara Memory-Only</span>
         </div>
       </div>
-    </InteractiveCard>
+    </div>
   );
 }

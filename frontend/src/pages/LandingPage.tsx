@@ -1,13 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
-import {
-  CheckCircle2,
-  ShieldCheck,
-} from 'lucide-react';
+import { CheckCircle2, ShieldCheck, ArrowRight } from 'lucide-react';
 import LandingNavbar from '@/components/lightswind-pro/tubelight-navbar';
 import HeroSandbox from '../components/landing/HeroSandbox';
 import ScholarlyStats from '../components/landing/ScholarlyStats';
@@ -17,169 +12,352 @@ import TimelineWorkflow from '../components/landing/TimelineWorkflow';
 import FaqSection from '../components/landing/FaqSection';
 import ClosingCtaBanner from '../components/landing/ClosingCtaBanner';
 import EditorialFooter from '../components/landing/EditorialFooter';
-import ElegantCta from '../components/reactbits/ElegantCta';
-import HeroBackground from '../components/reactbits/HeroBackground';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export default function LandingPage() {
   const pageRef = useRef<HTMLDivElement>(null);
 
-  // ── Lenis Smooth Inertial Scroll with GSAP ScrollTrigger Integration ──────
-  useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.3,
-      easing: (t: number) => 1 - Math.pow(1 - t, 4),
-      smoothWheel: true,
-      touchMultiplier: 1.5,
-    });
-
-    // Synchronize Lenis scroll ticks with GSAP ScrollTrigger
-    lenis.on('scroll', ScrollTrigger.update);
-
-    const raf = (time: number) => {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    };
-    const id = requestAnimationFrame(raf);
-
-    return () => {
-      cancelAnimationFrame(id);
-      lenis.destroy();
-    };
-  }, []);
-
-  // ── GSAP Parallax & Kinetic Editorial Typography Animations ───────────────
+  // Orchestrate 7 distinct Lenis-driven GSAP ScrollTrigger experiences
   useEffect(() => {
     if (!pageRef.current) return;
 
     const ctx = gsap.context(() => {
-      // 0. Hero kinetic word reveal (Masked Split Entrance)
-      const heroWords = pageRef.current?.querySelectorAll('.hero-split-word');
-      if (heroWords && heroWords.length > 0) {
+      const mm = gsap.matchMedia();
+
+      // Animate motion only when user has not opted into reduced motion
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // SCENE 1: Hero Masked Line Entrance (under 1.0s settle)
         gsap.fromTo(
-          heroWords,
-          { yPercent: 125, rotateZ: 2, opacity: 0 },
+          '.hero-line-inner',
+          { yPercent: 105, opacity: 0 },
           {
             yPercent: 0,
-            rotateZ: 0,
             opacity: 1,
-            duration: 1.1,
-            ease: 'power4.out',
-            stagger: 0.07,
-            delay: 0.1,
+            duration: 0.9,
+            ease: 'expo.out',
+            stagger: 0.11,
+            delay: 0.08,
           }
         );
-      }
 
-      gsap.fromTo(
-        '.hero-kinetic-kicker',
-        { opacity: 0, y: -12 },
-        { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay: 0.05 }
-      );
-
-      gsap.fromTo(
-        '.hero-kinetic-subtitle',
-        { opacity: 0, y: 22 },
-        { opacity: 1, y: 0, duration: 0.9, ease: 'power3.out', delay: 0.45 }
-      );
-
-      gsap.fromTo(
-        '.hero-kinetic-cta',
-        { opacity: 0, y: 18 },
-        { opacity: 1, y: 0, duration: 0.8, ease: 'power3.out', delay: 0.65 }
-      );
-
-      // 1. Hero floating Arabic watermark parallax drift
-      gsap.to('.hero-watermark-parallax', {
-        yPercent: -45,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#simulasi',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      });
-
-      // 2. Hero sandbox subtle vertical lag
-      gsap.to('.hero-sandbox-lag', {
-        yPercent: 10,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#simulasi',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: 1.2,
-        },
-      });
-
-      // 3. Kinetic Typographic Parallax Marquee (Opposing dual-track drift)
-      gsap.to('.marquee-track-left', {
-        xPercent: -20,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.kinetic-marquee-section',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      });
-
-      gsap.to('.marquee-track-right', {
-        xPercent: 16,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '.kinetic-marquee-section',
-          start: 'top bottom',
-          end: 'bottom top',
-          scrub: 1,
-        },
-      });
-
-      // 4. Manifesto Quote Word-by-Word Scroll Scrub
-      const quoteWords = pageRef.current?.querySelectorAll('.manifesto-word');
-      if (quoteWords && quoteWords.length > 0) {
         gsap.fromTo(
-          quoteWords,
-          { color: 'rgba(255, 255, 255, 0.2)' },
+          '.hero-fade-group',
+          { y: 18, opacity: 0 },
           {
-            color: 'rgba(255, 255, 255, 0.98)',
+            y: 0,
+            opacity: 1,
+            duration: 0.75,
+            ease: 'power3.out',
             stagger: 0.08,
-            ease: 'none',
+            delay: 0.25,
+          }
+        );
+
+        // Hero shutter reveal on Emerald UI Stage (wrapper keeps inner chamfer polygon intact)
+        gsap.fromTo(
+          '.hero-stage-shell',
+          { clipPath: 'inset(12% 0% 0% 0%)', opacity: 0, y: 24 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            opacity: 1,
+            y: 0,
+            duration: 1.0,
+            ease: 'expo.out',
+            delay: 0.15,
+            clearProps: 'clipPath',
+          }
+        );
+
+        // Hero subtle parallax drift across layers on scroll
+        gsap.to('.hero-watermark-parallax', {
+          yPercent: -35,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#simulasi',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 0.8,
+          },
+        });
+
+        // SCENE 2: Velocity-Reactive Dual-Track Marquee Ribbon
+        gsap.to('.marquee-track-left', {
+          xPercent: -20,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.kinetic-marquee-section',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.7,
+          },
+        });
+
+        gsap.to('.marquee-track-right', {
+          xPercent: 18,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '.kinetic-marquee-section',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.7,
+          },
+        });
+
+        const skewSetter = gsap.quickTo('.marquee-velocity-wrap', 'skewX', {
+          duration: 0.35,
+          ease: 'power3.out',
+        });
+
+        ScrollTrigger.create({
+          trigger: '.kinetic-marquee-section',
+          start: 'top bottom',
+          end: 'bottom top',
+          onUpdate: (self) => {
+            const clampedSkew = gsap.utils.clamp(-3.5, 3.5, self.getVelocity() / -350);
+            skewSetter(clampedSkew);
+          },
+          onLeave: () => skewSetter(0),
+          onLeaveBack: () => skewSetter(0),
+        });
+
+        // SCENE 3: Color-Blocked Stats Mosaic Shutter + Tabular Counter
+        gsap.fromTo(
+          '.stats-mosaic-tile',
+          { clipPath: 'inset(100% 0% 0% 0%)', opacity: 0.4 },
+          {
+            clipPath: 'inset(0% 0% 0% 0%)',
+            opacity: 1,
+            duration: 0.95,
+            ease: 'expo.out',
+            stagger: 0.1,
             scrollTrigger: {
-              trigger: '.manifesto-quote-wrap',
-              start: 'top 80%',
-              end: 'bottom 50%',
-              scrub: 0.8,
+              trigger: '.stats-mosaic-section',
+              start: 'top 78%',
+              once: true,
             },
           }
         );
-      }
 
-      // 5. Section Watermarks Parallax Drift
-      const watermarks = pageRef.current?.querySelectorAll('.section-watermark-drift');
-      watermarks?.forEach((wm) => {
-        gsap.to(wm, {
-          yPercent: -30,
+        const counters = pageRef.current?.querySelectorAll('.stats-counter-num');
+        counters?.forEach((el) => {
+          const target = parseFloat(el.getAttribute('data-target') || '0');
+          const decimals = parseInt(el.getAttribute('data-decimals') || '0', 10);
+          const proxy = { val: 0 };
+          gsap.to(proxy, {
+            val: target,
+            duration: 1.5,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: '.stats-mosaic-section',
+              start: 'top 78%',
+              once: true,
+            },
+            onUpdate: () => {
+              el.textContent = decimals > 0 ? proxy.val.toFixed(decimals) : Math.round(proxy.val).toString();
+            },
+          });
+        });
+
+        // SCENE 4: Bento Capabilities Scroll-Linked Retention Meter
+        gsap.fromTo(
+          '.bento-retention-bar',
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 1.1,
+            ease: 'expo.out',
+            scrollTrigger: {
+              trigger: '.bento-retention-bar',
+              start: 'top 88%',
+              once: true,
+            },
+          }
+        );
+
+        // SCENE 6: Manifesto Word-by-Word Luminance Scrub + Watermark Drift
+        const quoteWords = pageRef.current?.querySelectorAll('.manifesto-word');
+        if (quoteWords && quoteWords.length > 0) {
+          gsap.fromTo(
+            quoteWords,
+            { color: 'rgba(255, 255, 255, 0.22)' },
+            {
+              color: 'rgba(255, 255, 255, 0.98)',
+              stagger: 0.08,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: '.manifesto-quote-wrap',
+                start: 'top 80%',
+                end: 'bottom 45%',
+                scrub: 0.6,
+              },
+            }
+          );
+        }
+
+        gsap.to('.manifesto-watermark-drift', {
+          yPercent: -28,
+          xPercent: -6,
           ease: 'none',
           scrollTrigger: {
-            trigger: wm.parentElement || wm,
+            trigger: '.manifesto-section',
             start: 'top bottom',
             end: 'bottom top',
-            scrub: 1.4,
+            scrub: 1.1,
           },
         });
+
+        // SCENE 7: Closing CTA Fanned Physical Card Separation
+        gsap.fromTo(
+          '.cta-card-back',
+          { rotate: -4, y: 18 },
+          {
+            rotate: -11,
+            y: -6,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.closing-cta-section',
+              start: 'top bottom',
+              end: 'bottom center',
+              scrub: 0.9,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          '.cta-card-front',
+          { rotate: 2, y: 24 },
+          {
+            rotate: 7,
+            y: -10,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: '.closing-cta-section',
+              start: 'top bottom',
+              end: 'bottom center',
+              scrub: 0.9,
+            },
+          }
+        );
+
+        // FAQ tiles subtle stagger rise
+        gsap.fromTo(
+          '.faq-tile-item',
+          { y: 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            ease: 'power3.out',
+            stagger: 0.06,
+            scrollTrigger: {
+              trigger: '.faq-section',
+              start: 'top 80%',
+              once: true,
+            },
+          }
+        );
       });
+
+      // Desktop-only 3D perspective & split-stage enhancements (>= 1024px)
+      mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.to('.hero-stage-shell', {
+          yPercent: -5,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#simulasi',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: 1,
+          },
+        });
+
+        gsap.fromTo(
+          '.bento-card-item',
+          { rotateX: 8, y: 36, opacity: 0 },
+          {
+            rotateX: 0,
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            ease: 'expo.out',
+            stagger: 0.1,
+            scrollTrigger: {
+              trigger: '.bento-grid-container',
+              start: 'top 82%',
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          '.workflow-step-item',
+          { x: -24, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: 'power3.out',
+            stagger: 0.08,
+            scrollTrigger: {
+              trigger: '.workflow-section',
+              start: 'top 78%',
+              once: true,
+            },
+          }
+        );
+      });
+
+      // Mobile & Tablet graceful non-overflow reveals (< 1024px)
+      mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo(
+          '.bento-card-item',
+          { y: 24, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.65,
+            ease: 'power3.out',
+            stagger: 0.08,
+            scrollTrigger: {
+              trigger: '.bento-grid-container',
+              start: 'top 86%',
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          '.workflow-step-item',
+          { y: 18, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.55,
+            ease: 'power3.out',
+            stagger: 0.07,
+            scrollTrigger: {
+              trigger: '.workflow-section',
+              start: 'top 86%',
+              once: true,
+            },
+          }
+        );
+      });
+
+      const refreshId = requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+      return () => cancelAnimationFrame(refreshId);
     }, pageRef);
 
     return () => ctx.revert();
   }, []);
 
-  // Navigation items linking to in-page landing sections & developer page
   const navItems = [
     { name: 'Simulasi AI', url: '#simulasi' },
-    { name: 'Pilar Fitur', url: '#fitur' },
+    { name: 'Statistik', url: '#statistik' },
+    { name: 'Instrumen', url: '#fitur' },
     { name: 'Arsitektur', url: '#arsitektur' },
     { name: 'Alur', url: '#alur' },
     { name: 'FAQ', url: '#faq' },
@@ -187,7 +365,7 @@ export default function LandingPage() {
   ];
 
   const rightActions = (
-    <div className="flex items-center gap-1.5 sm:gap-2">
+    <div className="flex items-center gap-2">
       <Link
         to="/download"
         className="text-[13px] font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg transition-colors"
@@ -196,13 +374,13 @@ export default function LandingPage() {
       </Link>
       <Link
         to="/login"
-        className="text-[13px] font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg transition-colors"
+        className="text-[13px] font-semibold text-slate-700 hover:text-slate-900 px-3 py-1.5 rounded-lg transition-colors"
       >
         Masuk
       </Link>
       <Link
         to="/register"
-        className="text-[13px] font-bold text-white bg-emerald-700 hover:bg-emerald-800 px-4 py-2 rounded-xl transition-all shadow-xs"
+        className="text-[13px] font-bold text-white bg-emerald-800 hover:bg-emerald-900 px-4 py-2 rounded-xl transition-colors"
       >
         Daftar Santri
       </Link>
@@ -212,178 +390,171 @@ export default function LandingPage() {
   return (
     <div
       ref={pageRef}
-      className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-900 scroll-smooth pt-16"
+      className="min-h-dvh bg-[#FAF9F6] text-slate-900 flex flex-col font-sans selection:bg-emerald-100 selection:text-emerald-950 overflow-x-clip pt-16"
     >
-      {/* Editorial Navbar Header for Landing Page */}
+      {/* Top Navbar with Lenis Scroll Progress Track */}
       <LandingNavbar items={navItems} rightActions={rightActions} />
 
-      {/* Hero Section & Live Simulation Sandbox with Parallax Depth */}
-      <section id="simulasi" className="relative scroll-mt-24 overflow-hidden">
-        <HeroBackground className="pt-14 sm:pt-20 lg:pt-24 pb-20 sm:pb-28 relative">
-          {/* Subtle Floating Arabic Calligraphy Watermark (Drifts on scroll) */}
-          <div
-            aria-hidden="true"
-            className="hero-watermark-parallax absolute -right-8 sm:right-8 top-10 font-quran text-8xl sm:text-[140px] text-emerald-950/[0.035] pointer-events-none select-none whitespace-nowrap z-0"
-          >
-            اقْرَأْ وَارْتَقِ وَرَتِّلْ
-          </div>
+      {/* ── SCENE 1: Editorial Split Hero + Chamfered Madinah Emerald Stage ── */}
+      <section
+        id="simulasi"
+        className="relative scroll-mt-20 pt-10 sm:pt-14 lg:pt-20 pb-16 sm:pb-24 bg-[#FAF9F6] overflow-x-clip"
+      >
+        {/* Subtle Arabic Calligraphy Watermark */}
+        <div
+          aria-hidden="true"
+          className="hero-watermark-parallax absolute right-0 sm:right-6 top-6 font-quran text-7xl sm:text-[130px] text-emerald-950/[0.035] pointer-events-none select-none whitespace-nowrap z-0"
+        >
+          اقْرَأْ وَارْتَقِ وَرَتِّلْ
+        </div>
 
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
-              {/* Left Column: Clean, Balanced, Restrained Scholarly Content with Kinetic Typography */}
-              <div className="lg:col-span-7 flex flex-col justify-center space-y-6 sm:space-y-7 text-left">
-                {/* Restrained Category Kicker with subtle live dot */}
-                <div className="hero-kinetic-kicker flex items-center space-x-2.5 text-xs font-bold tracking-widest text-emerald-800 uppercase font-sans">
-                  <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" />
-                  <span>AI Voice &amp; Spaced Repetition • Tim FIFA</span>
-                </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            {/* Left Editorial Typography & Action */}
+            <div className="lg:col-span-6 flex flex-col justify-center space-y-6 sm:space-y-7 text-left">
+              <h1 className="text-[clamp(2rem,4.9vw,4.25rem)] font-black text-slate-900 tracking-[-0.03em] leading-[1.06]">
+                <span className="block overflow-hidden pb-1.5 -mb-1.5">
+                  <span className="hero-line-inner block">Hafalan Kuat.</span>
+                </span>
+                <span className="block overflow-hidden pb-1.5 -mb-1.5 text-emerald-900">
+                  <span className="hero-line-inner block">Presisi Per Kata.</span>
+                </span>
+              </h1>
 
-                {/* Symmetrical High-Impact Kinetic Headline (Words reveal with kinetic mask wipe) */}
-                <h1 className="hero-kinetic-title text-4xl sm:text-5xl lg:text-[56px] font-black text-slate-900 tracking-tight leading-[1.12]">
-                  <span className="block overflow-hidden py-0.5">
-                    <span className="hero-split-word inline-block mr-3">Hafalan</span>
-                    <span className="hero-split-word inline-block mr-3">Lebih</span>
-                    <span className="hero-split-word inline-block">Kuat.</span>
-                  </span>
-                  <span className="block overflow-hidden py-0.5 mt-2">
-                    <span className="hero-split-word inline-block text-emerald-800 mr-3">Presisi</span>
-                    <span className="hero-split-word inline-block text-emerald-800 mr-3">Kata</span>
-                    <span className="hero-split-word inline-block text-emerald-800 mr-3">demi</span>
-                    <span className="hero-split-word inline-block text-emerald-800">Kata.</span>
-                  </span>
-                </h1>
+              <p className="hero-fade-group text-base sm:text-lg text-slate-600 leading-relaxed max-w-[44ch]">
+                Pendamping murojaah Al-Qur'an berbasis pengenalan suara real-time yang mendeteksi keliru huruf serta harakat, dipadukan jadwal ulang kurva memori FSRS ilmiah.
+              </p>
 
-                {/* Clear, Spacious Subtitle */}
-                <p className="hero-kinetic-subtitle text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl font-normal">
-                  Asisten AI cerdas yang menyimak tilawah secara real-time, mendeteksi keliru huruf dan harakat, serta menjadwalkan murojaah adaptif berbasis kurva lupa ilmiah.
-                </p>
+              {/* Flat Rectangular Primary & Secondary Actions */}
+              <div className="hero-fade-group pt-1 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+                <Link
+                  to="/app"
+                  className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-[15px] transition-colors"
+                >
+                  <span>Mulai Murojaah Mandiri</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
 
-                {/* Action Buttons: React Bits Ultra-Elegant CTA (Strictly Zero Icons) */}
-                <div className="hero-kinetic-cta pt-1 flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-                  <ElegantCta
-                    to="/app"
-                    variant="emerald"
-                    size="md"
-                  >
-                    Mulai Murojaah Mandiri
-                  </ElegantCta>
-
-                  <ElegantCta
-                    to="/app/tajwid"
-                    variant="secondary"
-                    size="md"
-                  >
-                    Tajwid Academy
-                  </ElegantCta>
-                </div>
-
-                {/* Minimalist Trust Indicators Row with Subtle Divider */}
-                <div className="pt-4 border-t border-slate-200/70 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-500 font-medium">
-                  <span className="flex items-center space-x-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Standar Kemenag RI</span>
-                  </span>
-                  <span className="text-slate-300 hidden sm:inline">•</span>
-                  <span className="flex items-center space-x-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Tarteel QUL Mutasyabihat</span>
-                  </span>
-                  <span className="text-slate-300 hidden sm:inline">•</span>
-                  <span className="flex items-center space-x-2">
-                    <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Privasi Suara Memory-Only</span>
-                  </span>
-                </div>
+                <Link
+                  to="/app/tajwid"
+                  className="inline-flex items-center justify-center px-6 py-3.5 rounded-xl bg-white hover:bg-slate-100 text-slate-900 font-semibold text-[15px] transition-colors"
+                >
+                  Tajwid Academy
+                </Link>
               </div>
 
-              {/* Right Column: Perfectly Balanced Interactive Recitation Sandbox with Parallax Depth */}
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-                className="hero-sandbox-lag lg:col-span-5 flex justify-center lg:justify-end relative w-full"
+              {/* Clean Trust Indicators */}
+              <div className="hero-fade-group pt-3 flex flex-wrap items-center gap-x-6 gap-y-2.5 text-[13px] text-slate-600 font-medium">
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                  <span>Standar Kemenag RI</span>
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                  <span>Peta Mutasyabihat Tarteel</span>
+                </span>
+                <span className="inline-flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+                  <span>Privasi Suara Memory-Only</span>
+                </span>
+              </div>
+            </div>
+
+            {/* Right Column: Chamfered Deep Emerald Stage with Live Sandbox Fragment */}
+            <div className="lg:col-span-6 w-full hero-stage-shell">
+              <div
+                className="relative bg-[#043D2E] p-5 sm:p-7 lg:p-8 rounded-3xl"
+                style={{
+                  clipPath: 'polygon(24px 0, 100% 0, 100% 100%, 0 100%, 0 24px)',
+                }}
               >
-                {/* Soft Symmetrical Ambient Glow behind sandbox */}
-                <div
-                  aria-hidden="true"
-                  className="absolute -inset-2 bg-gradient-to-r from-emerald-500/12 via-teal-500/10 to-emerald-500/12 rounded-[32px] blur-2xl pointer-events-none"
-                />
-                <div className="relative w-full flex justify-center lg:justify-end">
+                <div className="flex justify-center">
                   <HeroSandbox />
                 </div>
-              </motion.div>
+              </div>
             </div>
-          </div>
-        </HeroBackground>
-      </section>
-
-      {/* ── Kinetic Typographic Parallax Marquee Ribbon (Unique Scroll Experience) ── */}
-      <section className="kinetic-marquee-section py-8 sm:py-12 bg-slate-900 text-white overflow-hidden select-none border-y border-slate-800">
-        <div className="space-y-2.5 sm:space-y-3.5">
-          {/* Track 1: Latin Uppercase Typography — Moves Left on Scroll */}
-          <div className="marquee-track-left flex whitespace-nowrap gap-6 text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-slate-100/15">
-            <span>TARTIL AL-QUR'AN</span>
-            <span className="text-emerald-500/40">/</span>
-            <span>SPEECH RECOGNITION</span>
-            <span className="text-emerald-500/40">/</span>
-            <span>FSRS RETENTION</span>
-            <span className="text-emerald-500/40">/</span>
-            <span>RASM UTSMANI</span>
-            <span className="text-emerald-500/40">/</span>
-            <span>ZERO LATENCY</span>
-            <span className="text-emerald-500/40">/</span>
-            <span>TARTIL AL-QUR'AN</span>
-            <span className="text-emerald-500/40">/</span>
-            <span>SPEECH RECOGNITION</span>
-            <span className="text-emerald-500/40">/</span>
-            <span>FSRS RETENTION</span>
-          </div>
-
-          {/* Track 2: Arabic Calligraphy Ribbon — Moves Right on Scroll */}
-          <div className="marquee-track-right flex whitespace-nowrap gap-8 font-quran text-2xl sm:text-3xl lg:text-4xl text-emerald-400/25 -translate-x-16">
-            <span>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</span>
-            <span className="text-white/20">۞</span>
-            <span>حِفْظُ اللِّسَانِ</span>
-            <span className="text-white/20">۞</span>
-            <span>سَنَدُ الرِّوَايَةِ</span>
-            <span className="text-white/20">۞</span>
-            <span>إِتْقَانُ التِّلَاوَةِ</span>
-            <span className="text-white/20">۞</span>
-            <span>تَثْبِيتُ الصُّدُورِ</span>
-            <span className="text-white/20">۞</span>
-            <span>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</span>
-            <span className="text-white/20">۞</span>
-            <span>حِفْظُ اللِّسَانِ</span>
           </div>
         </div>
       </section>
 
-      {/* Scholarly Scientific Metrics Section */}
-      <ScholarlyStats />
+      {/* ── SCENE 2: Velocity-Reactive Dual-Direction Kinetic Marquee Ribbon ── */}
+      <section
+        aria-label="Sorotan Teknologi Hifzhly"
+        className="kinetic-marquee-section py-9 sm:py-12 bg-[#090D12] text-white overflow-hidden select-none"
+      >
+        <div className="marquee-velocity-wrap space-y-3 sm:space-y-4 will-change-transform">
+          {/* Track 1: Bold Telemetry Words — Scrubs Left */}
+          <div className="marquee-track-left flex whitespace-nowrap gap-6 sm:gap-8 text-2xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight text-white/15">
+            <span>TARTIL AL-QUR'AN</span>
+            <span className="text-emerald-400/50">/</span>
+            <span>SPEECH RECOGNITION</span>
+            <span className="text-emerald-400/50">/</span>
+            <span>FSRS RETENTION</span>
+            <span className="text-emerald-400/50">/</span>
+            <span>RASM UTSMANI</span>
+            <span className="text-emerald-400/50">/</span>
+            <span>MEMORY-ONLY AUDIO</span>
+            <span className="text-emerald-400/50">/</span>
+            <span>TARTIL AL-QUR'AN</span>
+            <span className="text-emerald-400/50">/</span>
+            <span>SPEECH RECOGNITION</span>
+          </div>
 
-      {/* Asymmetrical Bento Features Section (Live Audio Waveform, Mutasyabihat, Streak, Tajwid Quiz) */}
-      <div id="fitur" className="scroll-mt-24 relative">
+          {/* Track 2: Classical Arabic Calligraphy Ribbon — Scrubs Right */}
+          <div
+            className="marquee-track-right flex whitespace-nowrap gap-8 font-quran text-2xl sm:text-3xl lg:text-4xl text-emerald-400/35 -translate-x-12"
+            dir="rtl"
+          >
+            <span>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</span>
+            <span className="text-white/25 font-sans">۞</span>
+            <span>حِفْظُ اللِّسَانِ</span>
+            <span className="text-white/25 font-sans">۞</span>
+            <span>سَنَدُ الرِّوَايَةِ</span>
+            <span className="text-white/25 font-sans">۞</span>
+            <span>إِتْقَانُ التِّلَاوَةِ</span>
+            <span className="text-white/25 font-sans">۞</span>
+            <span>تَثْبِيتُ الصُّدُورِ</span>
+            <span className="text-white/25 font-sans">۞</span>
+            <span>وَرَتِّلِ الْقُرْآنَ تَرْتِيلًا</span>
+          </div>
+        </div>
+      </section>
+
+      {/* ── SCENE 3: Color-Blocked Scholarly Metrics Mosaic ── */}
+      <div id="statistik" className="scroll-mt-20">
+        <ScholarlyStats />
+      </div>
+
+      {/* ── SCENE 4: Interactive Capability Specimens ── */}
+      <div id="fitur" className="scroll-mt-20">
         <BentoFeatures />
       </div>
 
-      {/* ── Editorial Scholarly Manifesto Section with Word-by-Word Scroll Scrub ── */}
-      <section className="py-24 sm:py-32 bg-[#090D12] text-white relative overflow-hidden select-none border-y border-slate-800">
-        {/* Giant Arabic Watermark drifting on parallax */}
+      {/* ── SCENE 5: Pinned Split-Stage Evaluation Architecture ── */}
+      <div id="arsitektur" className="scroll-mt-20">
+        <MushafScrollytelling />
+      </div>
+
+      {/* ── SCENE 6: Word-by-Word Luminance Scrub Manifesto ── */}
+      <section
+        aria-label="Manifesto Talaqqi"
+        className="manifesto-section py-24 sm:py-32 bg-[#090D12] text-white relative overflow-hidden select-none"
+      >
         <div
           aria-hidden="true"
-          className="section-watermark-drift absolute -right-20 top-1/2 -translate-y-1/2 font-quran text-[120px] sm:text-[200px] text-white/[0.02] pointer-events-none whitespace-nowrap select-none"
+          className="manifesto-watermark-drift absolute -right-12 top-1/2 -translate-y-1/2 font-quran text-[110px] sm:text-[190px] text-white/[0.025] pointer-events-none whitespace-nowrap"
+          dir="rtl"
         >
           إِنَّا نَحْنُ نَزَّلْنَا الذِّكْرَ
         </div>
 
-        <div className="max-w-5xl mx-auto px-5 sm:px-8 relative z-10 space-y-8">
-          <div className="flex items-center space-x-3 text-xs font-mono font-bold uppercase tracking-[0.25em] text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-            <span>Manifesto Ilmiah &amp; Adab Talaqqi</span>
-          </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10 space-y-8">
+          <p className="text-sm font-bold text-emerald-400">
+            Manifesto Ilmiah &amp; Adab Talaqqi
+          </p>
 
-          <div className="manifesto-quote-wrap">
-            <h2 className="text-2xl sm:text-4xl lg:text-[44px] font-black tracking-tight leading-[1.3] text-slate-600">
+          <div className="manifesto-quote-wrap max-w-4xl">
+            <h2 className="text-2xl sm:text-4xl lg:text-[46px] font-black tracking-tight leading-[1.24] text-slate-600">
               {[
                 '"Al-Qur\'an',
                 'diturunkan',
@@ -399,53 +570,39 @@ export default function LandingPage() {
                 'yang',
                 'bersambung."',
               ].map((word, wIdx) => (
-                <span key={wIdx} className="manifesto-word inline-block mr-2.5 transition-colors">
+                <span key={wIdx} className="manifesto-word inline-block mr-2.5 sm:mr-3">
                   {word}
                 </span>
               ))}
             </h2>
           </div>
 
-          <p className="text-sm sm:text-base text-slate-400 max-w-2xl leading-relaxed font-normal">
-            Kecerdasan buatan kami hadirkan bukan untuk menggantikan Ustadz dan Musyrif, melainkan menjadi cermin mandiri yang menyimak lisan santri di sepertiga malam terakhir — menjaga hafalan tetap hidup dan presisi tanpa sebutir pun data suara yang direkam ke server luar.
+          <p className="text-base sm:text-lg text-slate-300 max-w-[54ch] leading-relaxed">
+            Kecerdasan buatan kami hadirkan bukan untuk menggantikan Ustadz dan Musyrif, melainkan menjadi cermin mandiri yang menyimak lisan santri di sepertiga malam tanpa sebutir data suara pun tersimpan di server luar.
           </p>
 
-          <div className="pt-6 flex flex-wrap items-center gap-y-2 gap-x-6 text-xs font-mono text-slate-500 border-t border-slate-800/80">
-            <span className="text-slate-400">Standar Sanad Hafsh 'an 'Ashim</span>
-            <span className="text-slate-700">•</span>
-            <span className="text-slate-400">Evaluasi Suara Memory-Only</span>
-            <span className="text-slate-700">•</span>
-            <span className="text-slate-400">FSRS v4.5 Adaptive Decay</span>
+          <div className="pt-4 flex flex-wrap items-center gap-x-8 gap-y-2 text-sm text-slate-400 font-medium">
+            <span>Riwayat Hafsh 'an 'Ashim</span>
+            <span>Evaluasi Suara Memory-Only</span>
+            <span>Penjadwalan FSRS v4.5</span>
           </div>
         </div>
       </section>
 
-      {/* Scroll Timeline Section ("Terus Gulir, Selami Arsitektur Evaluasi Hifzhly") */}
-      <div id="arsitektur" className="scroll-mt-24 relative overflow-hidden">
-        {/* Subtle Background Watermark */}
-        <div
-          aria-hidden="true"
-          className="section-watermark-drift absolute -right-24 top-24 font-quran text-[140px] text-slate-900/[0.02] pointer-events-none whitespace-nowrap select-none"
-        >
-          وَاتْلُ مَا أُوحِيَ إِلَيْكَ
-        </div>
-        <MushafScrollytelling />
-      </div>
-
-      {/* Step-by-Step Interactive Workflow Timeline */}
-      <div id="alur" className="scroll-mt-24">
+      {/* ── Interactive 4-Step Daily Murojaah Workflow ── */}
+      <div id="alur" className="scroll-mt-20">
         <TimelineWorkflow />
       </div>
 
-      {/* Interactive FAQ Section */}
-      <div id="faq" className="scroll-mt-24">
+      {/* ── Sticky Editorial FAQ Section ── */}
+      <div id="faq" className="scroll-mt-20">
         <FaqSection />
       </div>
 
-      {/* Closing Call to Action Banner (Moneta-style split layout with physical cards & zero icons) */}
+      {/* ── SCENE 7: Closing CTA Banner with Fanned Card Parallax ── */}
       <ClosingCtaBanner />
 
-      {/* Masterpiece Editorial Islamic Footer */}
+      {/* ── Editorial Scholarly Footer ── */}
       <EditorialFooter />
     </div>
   );

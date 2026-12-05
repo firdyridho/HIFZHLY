@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { Plus } from 'lucide-react';
 
 interface FaqItem {
   q: string;
@@ -8,24 +8,24 @@ interface FaqItem {
 
 const FAQS: FaqItem[] = [
   {
-    q: 'Bagaimana kecerdasan buatan mengevaluasi suara saya tanpa ustaz tatap muka?',
-    a: 'Hifzhly menggabungkan model speech recognition Whisper yang telah dioptimasi untuk fonetik Al-Qur’an dengan algoritma penyejajaran jarak edit Levenshtein. Sistem menormalisasi teks Arab dan membandingkan setiap kata dengan naskah resmi Mushaf Madinah secara objektif untuk mendeteksi kata yang tertukar, terlewat, atau berlebih.',
+    q: 'Bagaimana kecerdasan buatan mengevaluasi suara tanpa ustadz tatap muka?',
+    a: 'Hifzhly memadukan model speech recognition Whisper yang dioptimalkan untuk fonetik Al-Qur’an dengan algoritma jarak edit Levenshtein. Sistem menormalisasi teks Arab dan membandingkan setiap kata dengan rujukan Mushaf Madinah secara objektif untuk mendeteksi kata yang tertukar, terlewat, atau berlebih.',
   },
   {
     q: 'Apakah rekaman suara saya disimpan secara permanen di server?',
-    a: 'Tidak. Privasi suara pengguna adalah prioritas mutlak. Berkas audio rekaman hanya diproses di dalam memory server selama proses evaluasi Levenshtein berlangsung (< 3 detik) dan langsung dimusnahkan. Tidak ada arsip rekaman mentah yang disimpan permanen di database.',
+    a: 'Tidak. Privasi suara pengguna adalah prinsip utama kami. Audio rekaman hanya diproses di dalam memori selama evaluasi Levenshtein berlangsung (di bawah 3 detik) lalu langsung dibersihkan. Tidak ada arsip rekaman mentah yang disimpan ke database.',
   },
   {
-    q: 'Apa perbedaan utama Hifzhly dengan aplikasi Al-Qur’an konvensional?',
-    a: 'Aplikasi biasa hanya berfungsi sebagai pemutar audio atau mushaf PDF statis. Hifzhly adalah asisten adaptif: sistem mendengarkan bacaanmu, menyorot kata yang keliru, menjadwalkan ulang ayat yang lemah secara otomatis menggunakan rumus Spaced Repetition (SuperMemo-2), dan memunculkan peringatan dini pada ayat Mutasyabihat agar hafalan tidak tertukar.',
+    q: 'Apa perbedaan utama Hifzhly dengan aplikasi Al-Qur’an biasa?',
+    a: 'Aplikasi konvensional berfungsi sebagai mushaf statis dan pemutar audio. Hifzhly adalah pendamping adaptif: menyimak bacaan Anda, menyorot kata yang keliru, menjadwalkan ulang ayat yang melemah lewat algoritma FSRS, serta memberi peringatan dini pada ayat Mutasyabihat.',
   },
   {
-    q: 'Apa itu ayat Mutasyabihat dan bagaimana Hifzhly membantu?',
-    a: 'Ayat Mutasyabihat adalah ayat-ayat yang memiliki lafal pembuka, penutup, atau wazan serupa di surah lain yang kerap membuat santri salah melompat bacaan. Mengadopsi standar Tarteel QUL (Quranic Universal Library), Hifzhly memberikan indikator peringatan visual dan catatan pembeda sebelum kesalahan terjadi.',
+    q: 'Bagaimana fitur Mutasyabihat membantu menjaga hafalan agar tidak tertukar?',
+    a: 'Ayat Mutasyabihat memiliki lafal awal, tengah, atau akhir yang mirip di surah berbeda. Mengacu pemetaan Tarteel QUL, Hifzhly menghadirkan indikator pembeda visual tepat sebelum kesalahan pindah surah terjadi.',
   },
   {
-    q: 'Apakah platform Hifzhly dapat diakses melalui smartphone?',
-    a: 'Ya, seluruh antarmuka Hifzhly dibangun secara responsif (mobile-first) dan telah diuji dari resolusi layar smartphone 360 px hingga monitor desktop lebar, serta mendukung perekaman langsung lewat peramban ponsel tanpa perlu menginstal aplikasi tambahan.',
+    q: 'Apakah platform Hifzhly nyaman dipakai di layar ponsel sekaligus mendukung audio offline?',
+    a: 'Ya. Seluruh antarmuka dibangun responsif dari layar ponsel 360 px hingga monitor desktop lebar, dilengkapi unduhan audio per-surah ke penyimpanan perangkat agar tetap bisa dimurojaah tanpa koneksi internet.',
   },
 ];
 
@@ -33,55 +33,68 @@ export default function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const toggle = (idx: number) => {
-    setOpenIndex(openIndex === idx ? null : idx);
+    setOpenIndex((prev) => (prev === idx ? null : idx));
   };
 
   return (
-    <section className="py-20 max-w-4xl mx-auto px-4 w-full">
-      <div className="text-center mb-12">
-        <p className="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-2">
-          Pertanyaan Umum
-        </p>
-        <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight">
-          Tanya Jawab Seputar Hifzhly
-        </h2>
-        <p className="text-slate-600 text-sm mt-2">
-          Transparansi metode evaluasi AI, privasi suara, dan algoritma memori kognitif.
-        </p>
-      </div>
-
-      <div className="space-y-3">
-        {FAQS.map((faq, idx) => {
-          const isOpen = openIndex === idx;
-
-          return (
-            <div
-              key={idx}
-              className="bg-white rounded-2xl border border-slate-200/90 overflow-hidden transition-all duration-200"
+    <section
+      aria-labelledby="faq-heading"
+      className="faq-section py-20 sm:py-28 bg-[#FAF9F6] text-slate-900 overflow-x-clip"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* Sticky Left Heading Column on Desktop */}
+          <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-4">
+            <h2
+              id="faq-heading"
+              className="text-3xl sm:text-4xl lg:text-[42px] font-black text-slate-900 tracking-tight leading-[1.08]"
             >
-              <button
-                type="button"
-                onClick={() => toggle(idx)}
-                className="w-full px-6 py-4.5 text-left flex items-center justify-between font-bold text-slate-900 text-sm sm:text-base hover:text-emerald-800 transition-colors"
-              >
-                <span>{faq.q}</span>
-                {isOpen ? (
-                  <ChevronUp className="w-4 h-4 text-emerald-700 shrink-0 ml-4" />
-                ) : (
-                  <ChevronDown className="w-4 h-4 text-slate-400 shrink-0 ml-4" />
-                )}
-              </button>
+              Pertanyaan Umum.
+            </h2>
+            <p className="text-base text-slate-600 leading-relaxed max-w-[38ch]">
+              Penjelasan transparan mengenai cara kerja evaluasi fonetik, privasi suara memory-only, dan sains penjadwalan hafalan.
+            </p>
+          </div>
 
-              {isOpen && (
-                <div className="px-6 pb-5 pt-1 text-slate-600 text-xs sm:text-sm leading-relaxed border-t border-slate-100">
-                  {faq.a}
+          {/* Right Filled Accordion Tiles */}
+          <div className="lg:col-span-8 space-y-2.5 sm:space-y-3">
+            {FAQS.map((faq, idx) => {
+              const isOpen = openIndex === idx;
+
+              return (
+                <div
+                  key={idx}
+                  className={`faq-tile-item rounded-2xl transition-colors duration-200 ${
+                    isOpen
+                      ? 'bg-[#043D2E] text-white'
+                      : 'bg-white text-slate-900 hover:bg-slate-100'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggle(idx)}
+                    aria-expanded={isOpen}
+                    className="w-full min-h-[68px] px-5 sm:px-7 py-5 text-left flex items-center justify-between gap-4 font-bold text-base sm:text-lg cursor-pointer"
+                  >
+                    <span className="leading-snug">{faq.q}</span>
+                    <Plus
+                      className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
+                        isOpen ? 'rotate-45 text-emerald-200' : 'text-slate-500'
+                      }`}
+                    />
+                  </button>
+
+                  {isOpen && (
+                    <div className="px-5 sm:px-7 pb-6 text-[15px] text-emerald-100/90 leading-relaxed max-w-[64ch]">
+                      {faq.a}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          );
-        })}
+              );
+            })}
+          </div>
+        </div>
       </div>
     </section>
   );
 }
-

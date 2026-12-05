@@ -1,234 +1,207 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { Mic, Award, BarChart3, ShieldCheck, CheckCircle2, AlertTriangle, Check, ArrowRight } from 'lucide-react';
-import { InteractiveCard } from '@/components/lightswind/interactive-card';
+import {
+  CheckCircle2,
+  AlertTriangle,
+  Check,
+  ArrowRight,
+  ShieldCheck,
+} from 'lucide-react';
 
 export default function BentoFeatures() {
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [isHoveredWave, setIsHoveredWave] = useState(false);
+  const [isActiveWave, setIsActiveWave] = useState(false);
 
   return (
-    <section className="py-20 sm:py-28 max-w-6xl mx-auto px-4 sm:px-6 w-full relative">
-      {/* Subtle Background Calligraphic Watermark */}
-      <div
-        aria-hidden="true"
-        className="absolute -right-16 top-10 font-quran text-9xl sm:text-[160px] text-emerald-950/[0.025] pointer-events-none select-none whitespace-nowrap z-0"
-      >
-        اقْرَأْ بِاسْمِ رَبِّكَ
-      </div>
-
-      {/* Section Header: Editorial Typographic Direction */}
-      <div className="text-center max-w-3xl mx-auto mb-14 sm:mb-16 relative z-10 space-y-3">
-        <div className="inline-flex items-center space-x-2 text-xs font-mono font-bold uppercase tracking-[0.2em] text-emerald-800">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
-          <span>Pilar Teknologi &amp; Metodologi</span>
+    <section
+      aria-labelledby="features-heading"
+      className="bento-features-section py-20 sm:py-28 bg-white text-slate-900 overflow-x-clip relative"
+    >
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+        {/* Editorial 2-Column Section Header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-end mb-12 sm:mb-16">
+          <div className="lg:col-span-7">
+            <h2
+              id="features-heading"
+              className="bento-heading-reveal text-3xl sm:text-4xl lg:text-[44px] font-black text-slate-900 tracking-tight leading-[1.08] max-w-[18ch]"
+            >
+              Empat Instrumen Inti Penjaga Kemutqinan.
+            </h2>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="text-base sm:text-[17px] text-slate-600 leading-relaxed max-w-[44ch]">
+              Integrasi penuh antara pengenalan suara on-device, mushaf standar Kemenag RI, dan penjadwalan kognitif FSRS dalam satu ekosistem latihan.
+            </p>
+          </div>
         </div>
 
-        <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-slate-900 tracking-tight leading-tight">
-          Semua yang Dibutuhkan untuk Menjaga Kemutqinan
-        </h2>
-
-        <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-normal">
-          Integrasi cerdas antara speech recognition on-device, mushaf standar Kemenag RI, dan kurva memori FSRS dalam satu alur talaqqi mandiri.
-        </p>
-      </div>
-
-      {/* Asymmetrical Bento Grid with Interactive Micro-Widgets */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 relative z-10">
-        {/* CARD 1: 7-col Bento — Smart Murojaah AI with Live Audio Visualizer */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-7 flex"
-        >
-          <InteractiveCard
-            InteractiveColor="rgba(16, 185, 129, 0.22)"
-            borderRadius="28px"
-            rotationFactor={0.2}
-            className="p-6 sm:p-8 flex flex-col justify-between group h-full bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all duration-300"
-            containerClassName="h-full w-full"
-          >
+        {/* Asymmetric Interactive Showcase Grid */}
+        <div className="bento-grid-container grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 perspective-1000">
+          {/* SPECIMEN 1 (7-col): Voice Levenshtein Alignment + Live Frequency Waveform */}
+          <div className="bento-card-item lg:col-span-7 bg-[#FAF9F6] rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6">
             <div
-              onMouseEnter={() => setIsHoveredWave(true)}
-              onMouseLeave={() => setIsHoveredWave(false)}
-              className="space-y-4"
+              onMouseEnter={() => setIsActiveWave(true)}
+              onMouseLeave={() => setIsActiveWave(false)}
+              onClick={() => setIsActiveWave((p) => !p)}
+              className="space-y-5"
             >
-              <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-800">
-                  <Mic className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
-                </div>
-                <span className="text-[11px] font-mono font-bold text-emerald-800 tracking-wider">
-                  [ WER &lt; 5.75% ]
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                  Evaluasi Suara Kata demi Kata
+                </h3>
+                <span className="text-[13px] font-semibold text-emerald-800">
+                  Akurasi WER &lt; 5.75%
                 </span>
               </div>
 
-              <div>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  Evaluasi Tilawah Suara Kata demi Kata
-                </h3>
-                <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mt-2">
-                  Penyejajaran Levenshtein presisi tinggi mendeteksi kesalahan substitusi huruf, harakat tertukar, atau kata terlewat secara instan (&lt; 3 detik).
-                </p>
-              </div>
+              <p className="text-[15px] text-slate-600 leading-relaxed max-w-[54ch]">
+                Penyejajaran Levenshtein memetakan substitusi huruf, keliru harakat, maupun kata yang terlewat secara langsung dalam hitungan detik.
+              </p>
 
-              {/* Interactive Audio Waveform Simulation */}
-              <div className="bg-slate-50/90 rounded-2xl p-4 border border-slate-200/80 transition-colors group-hover:bg-emerald-50/25 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-800">Visualizer Gelombang Suara (16 kHz Mono)</span>
-                  <span className="text-[11px] font-mono text-emerald-700 font-bold">
-                    {isHoveredWave ? 'Mendeteksi Frekuensi...' : 'Arahkan Kursor untuk Menguji'}
+              {/* Real Working Product UI Fragment */}
+              <div
+                data-ui="true"
+                className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 space-y-3 cursor-pointer"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                  <span className="font-semibold text-slate-800">
+                    Visualizer Gelombang 16 kHz Mono
+                  </span>
+                  <span className="text-emerald-800 font-semibold">
+                    {isActiveWave ? 'Menangkap Frekuensi Vokal' : 'Ketuk atau Arahkan Kursor'}
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between h-10 px-1 gap-1 sm:gap-1.5">
-                  {[28, 55, 40, 85, 70, 35, 80, 95, 55, 45, 65, 75, 50, 60, 38, 80, 65, 48].map((h, i) => (
-                    <span
-                      key={i}
-                      className={`w-full rounded-full transition-all duration-300 ${isHoveredWave ? 'bg-emerald-600' : 'bg-slate-300'
+                <div
+                  className="flex items-center justify-between h-11 px-1 gap-1 sm:gap-1.5"
+                  aria-hidden="true"
+                >
+                  {[28, 55, 40, 85, 70, 35, 80, 95, 55, 45, 65, 75, 50, 60, 38, 80, 65, 48].map(
+                    (h, i) => (
+                      <span
+                        key={i}
+                        className={`w-full rounded-full transition-[height,background-color] duration-300 ${
+                          isActiveWave ? 'bg-emerald-700' : 'bg-slate-300'
                         }`}
-                      style={{
-                        height: isHoveredWave
-                          ? `${Math.min(100, Math.max(25, h + Math.sin(i + 1) * 22))}%`
-                          : `${h * 0.42}%`,
-                      }}
-                    />
-                  ))}
+                        style={{
+                          height: isActiveWave
+                            ? `${Math.min(100, Math.max(25, h + Math.sin(i + 1) * 22))}%`
+                            : `${h * 0.42}%`,
+                        }}
+                      />
+                    )
+                  )}
                 </div>
               </div>
             </div>
 
-            <div className="flex items-center justify-between pt-5 border-t border-slate-100 mt-4">
-              <div className="flex items-center space-x-2 text-xs text-slate-500 font-medium">
-                <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                <span>Zero Audio Server Recording</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <div className="flex items-center gap-2 text-[13px] text-slate-600 font-medium">
+                <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
+                <span>Zero Server Audio Storage</span>
               </div>
               <Link
                 to="/app"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-800 text-white font-bold text-xs transition-colors shadow-2xs"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-900 text-white font-semibold text-[13px] transition-colors"
               >
                 <span>Uji Murojaah</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </InteractiveCard>
-        </motion.div>
+          </div>
 
-        {/* CARD 2: 5-col Bento — Mutasyabihat Early Warning */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-5 flex"
-        >
-          <InteractiveCard
-            InteractiveColor="rgba(245, 158, 11, 0.2)"
-            borderRadius="28px"
-            rotationFactor={0.2}
-            className="p-6 sm:p-8 flex flex-col justify-between group h-full bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all duration-300"
-            containerClassName="h-full w-full"
-          >
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-2xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-700">
-                  <AlertTriangle className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
-                </div>
-                <span className="text-[11px] font-mono font-bold text-amber-800 tracking-wider">
-                  [ TARTEEL QUL ]
+          {/* SPECIMEN 2 (5-col): Mutasyabihat Twin-Verse Comparator */}
+          <div className="bento-card-item lg:col-span-5 bg-[#043D2E] text-white rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                  Peringatan Mutasyabihat
+                </h3>
+                <span className="text-[13px] font-semibold text-emerald-200">
+                  Tarteel QUL
                 </span>
               </div>
 
-              <div>
-                <h3 className="text-xl font-black text-slate-900 tracking-tight">
-                  Peringatan Ayat Mutasyabihat
-                </h3>
-                <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mt-2">
-                  Mencegah tertukarnya ayat serupa berirama kembar dengan penanda visual rujukan sebelum santri terlanjur melompat surah.
-                </p>
-              </div>
+              <p className="text-[15px] text-emerald-100/85 leading-relaxed">
+                Mencegah ayat berirama serupa tertukar atau melompat surah dengan indikator pembanding tepat sebelum lisan tergelincir.
+              </p>
 
-              {/* Side-by-Side Verse Inspection Box */}
-              <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-200/80 space-y-2.5 font-sans">
-                <div className="flex items-center justify-between text-[11px] font-bold text-amber-900 font-mono">
+              {/* Twin Verse Panel */}
+              <div
+                data-ui="true"
+                className="p-4 sm:p-5 rounded-2xl bg-emerald-950/70 border border-emerald-700/60 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] font-semibold text-emerald-200">
                   <span>QS. An-Naba' 78:1</span>
-                  <span>vs</span>
+                  <span className="text-emerald-400">vs</span>
                   <span>QS. Al-Mursalat 77:1</span>
                 </div>
-                <p className="font-quran text-lg text-right text-slate-900 leading-relaxed" dir="rtl">
-                  عَمَّ يَتَسَآءَلُونَ ۝١ <span className="text-slate-400 font-sans text-xs">|</span> وَالْمُرْسَلَٰتِ عُرْفًا ۝١
+                <p
+                  className="font-quran text-xl sm:text-2xl text-right text-white leading-[2]"
+                  dir="rtl"
+                >
+                  عَمَّ يَتَسَآءَلُونَ ۝١{' '}
+                  <span className="text-emerald-500 font-sans text-sm px-1">|</span>{' '}
+                  وَالْمُرْسَلَٰتِ عُرْفًا ۝١
                 </p>
-                <p className="text-[11px] text-slate-600 border-t border-amber-200/60 pt-2 leading-relaxed">
-                  Pembeda wazan awal juz ditandai otomatis agar lisan tetap teguh pada surah target.
+                <p className="text-[13px] text-emerald-100/80 leading-relaxed">
+                  Penanda wazan pembuka juz muncul seketika agar hafalan tetap pada jalur surah target.
                 </p>
               </div>
             </div>
 
-            <div className="pt-5 border-t border-slate-100 flex items-center justify-between mt-4">
-              <span className="text-xs text-slate-500 font-medium">Standar Sanad &amp; Rasm</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <span className="text-[13px] text-emerald-200/80 font-medium">
+                Standar Rasm Utsmani
+              </span>
               <Link
                 to="/app/mushaf"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition-colors shadow-2xs"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white hover:bg-emerald-50 text-emerald-950 font-semibold text-[13px] transition-colors"
               >
                 <span>Buka Mushaf</span>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </InteractiveCard>
-        </motion.div>
+          </div>
 
-        {/* CARD 3: 5-col Bento — Mutabaah Yaumi & Streak */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-5 flex"
-        >
-          <InteractiveCard
-            InteractiveColor="rgba(14, 165, 233, 0.2)"
-            borderRadius="28px"
-            rotationFactor={0.2}
-            className="p-6 sm:p-8 flex flex-col justify-between group h-full bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all duration-300"
-            containerClassName="h-full w-full"
-          >
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center text-sky-700">
-                  <BarChart3 className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
-                </div>
-                <span className="text-[11px] font-mono font-bold text-sky-800 tracking-wider">
-                  [ STREAK MUTQIN ]
+          {/* SPECIMEN 3 (5-col): Mutabaah Dawam & Scroll-Scrubbed Retention Bar */}
+          <div className="bento-card-item lg:col-span-5 bg-[#FAF9F6] rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                  Mutabaah Yaumi Otomatis
+                </h3>
+                <span className="text-[13px] font-semibold text-emerald-800">
+                  Kurva FSRS
                 </span>
               </div>
 
-              <div>
-                <h3 className="text-xl font-black text-slate-900 tracking-tight">
-                  Mutabaah Digital Otomatis
-                </h3>
-                <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mt-2">
-                  Setiap setoran langsung terekam tanpa manual checklist. Memetakan konsistensi dawam dan status kemutqinan per ayat.
-                </p>
-              </div>
+              <p className="text-[15px] text-slate-600 leading-relaxed">
+                Rekaman tilawah dan murojaah langsung terarsip tanpa pencatatan manual, memetakan ayat mutqin dan jadwal ulang optimal.
+              </p>
 
-              {/* 7-Day Visual Streak Tracker */}
-              <div className="bg-slate-50/90 p-4 rounded-2xl border border-slate-200/80 space-y-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-800">Konsistensi Santri</span>
-                  <span className="font-bold text-sky-800 font-mono">7 Hari Beruntun</span>
+              {/* 7-Day Streak Widget */}
+              <div
+                data-ui="true"
+                className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/90 space-y-4"
+              >
+                <div className="flex items-center justify-between text-[13px]">
+                  <span className="font-semibold text-slate-800">Konsistensi Pekanan</span>
+                  <span className="font-bold text-emerald-800 tabular-nums">
+                    7 Hari Beruntun
+                  </span>
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="grid grid-cols-7 gap-1 sm:gap-2">
                   {['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Ahd'].map((day, idx) => (
-                    <div key={day} className="text-center space-y-1">
-                      <span className="block text-[10px] text-slate-400 font-mono">{day}</span>
+                    <div key={day} className="flex flex-col items-center gap-1.5">
+                      <span className="text-[12px] text-slate-500 font-medium">{day}</span>
                       <span
-                        className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold transition-all ${idx <= 5
-                          ? 'bg-emerald-600 text-white shadow-2xs'
-                          : 'bg-emerald-100 text-emerald-800 border border-emerald-300'
-                          }`}
+                        className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center ${
+                          idx <= 5
+                            ? 'bg-emerald-700 text-white'
+                            : 'bg-emerald-100 text-emerald-900 border border-emerald-300'
+                        }`}
                       >
                         <Check className="w-3.5 h-3.5" />
                       </span>
@@ -237,76 +210,74 @@ export default function BentoFeatures() {
                 </div>
 
                 <div className="space-y-1.5 pt-1">
-                  <div className="flex justify-between text-[11px] text-slate-600">
-                    <span>Retensi Rata-Rata</span>
-                    <span className="font-mono font-bold text-slate-900">88%</span>
+                  <div className="flex justify-between text-[13px] text-slate-700">
+                    <span>Indeks Retensi</span>
+                    <span className="font-bold text-slate-900 tabular-nums">88%</span>
                   </div>
-                  <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
-                    <div className="bg-sky-600 h-full rounded-full transition-all duration-700" style={{ width: '88%' }} />
+                  <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div
+                      className="bento-retention-bar bg-emerald-700 h-full rounded-full origin-left"
+                      style={{ width: '88%' }}
+                    />
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="pt-5 border-t border-slate-100 flex items-center justify-between mt-4">
-              <span className="text-xs text-slate-500 font-medium">Buku Mutabaah Yaumi</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <span className="text-[13px] text-slate-600 font-medium">
+                Buku Mutabaah Digital
+              </span>
               <Link
                 to="/app/mutabaah"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 font-bold text-xs transition-colors shadow-2xs"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-900 text-white font-semibold text-[13px] transition-colors"
               >
                 <span>Lihat Mutabaah</span>
-                <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </InteractiveCard>
-        </motion.div>
+          </div>
 
-        {/* CARD 4: 7-col Bento — Tajwid Academy Interactive Practice */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.2 }}
-          transition={{ duration: 0.6, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-7 flex"
-        >
-          <InteractiveCard
-            InteractiveColor="rgba(20, 184, 166, 0.22)"
-            borderRadius="28px"
-            rotationFactor={0.2}
-            className="p-6 sm:p-8 flex flex-col justify-between group h-full bg-white border border-slate-200/90 shadow-2xs hover:shadow-md transition-all duration-300"
-            containerClassName="h-full w-full"
-          >
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="w-11 h-11 rounded-2xl bg-teal-50 border border-teal-100 flex items-center justify-center text-teal-800">
-                  <Award className="w-5 h-5 transition-transform duration-300 group-hover:scale-110" />
-                </div>
-                <span className="text-[11px] font-mono font-bold text-teal-800 tracking-wider">
-                  [ TAJWID ACADEMY ]
+          {/* SPECIMEN 4 (7-col): Tajwid Academy Interactive Question */}
+          <div className="bento-card-item lg:col-span-7 bg-[#FAF9F6] rounded-3xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
+                  Tajwid Academy &amp; Kaidah Lisan
+                </h3>
+                <span className="text-[13px] font-semibold text-emerald-800">
+                  Makharijul Huruf
                 </span>
               </div>
 
-              <div>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  Kuis Kaidah Tajwid &amp; Uji Lisan
-                </h3>
-                <p className="text-slate-600 text-xs sm:text-sm leading-relaxed mt-2">
-                  Tidak hanya menguji hafalan, santri dibekali pemahaman hukum makharijul huruf dan shifatul huruf dengan pembahasan ilmiah.
-                </p>
-              </div>
+              <p className="text-[15px] text-slate-600 leading-relaxed max-w-[54ch]">
+                Dilengkapi latihan interaktif hukum nun sukun, mim sukun, mad, dan qalqalah beserta audio rujukan makhraj per kaidah.
+              </p>
 
-              {/* Interactive Mini-Quiz Box */}
-              <div className="bg-slate-50/90 rounded-2xl p-4 sm:p-5 border border-slate-200/80 space-y-3 font-sans">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold text-slate-800">Simulasi Kaidah Hukum:</span>
-                  <span className="text-slate-500 text-[11px] font-mono">Nun Sukun &amp; Tanwin</span>
+              {/* Interactive Quiz Fragment */}
+              <div
+                data-ui="true"
+                className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 space-y-3.5"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
+                  <span className="font-semibold text-slate-800">
+                    Uji Kaidah Langsung
+                  </span>
+                  <span className="text-slate-500">Bab Nun Sukun &amp; Tanwin</span>
                 </div>
 
-                <p className="text-xs font-semibold text-slate-800">
-                  Pada lafal <span className="font-quran text-lg px-2 py-0.5 bg-white rounded-lg border border-slate-200 font-normal">مَن يَقُولُ</span>, apa hukum tajwid yang berlaku?
+                <p className="text-[14px] sm:text-[15px] font-semibold text-slate-800 leading-relaxed">
+                  Pada lafal{' '}
+                  <span
+                    className="font-quran text-2xl px-2.5 py-0.5 bg-slate-50 rounded-lg border border-slate-200 font-normal inline-block align-middle mx-1"
+                    dir="rtl"
+                  >
+                    مَن يَقُولُ
+                  </span>
+                  hukum tajwid apa yang berlaku?
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {[
                     { id: 0, label: 'Idgham Bighunnah', correct: true },
                     { id: 1, label: 'Idzhar Halqi', correct: false },
@@ -316,12 +287,13 @@ export default function BentoFeatures() {
                       key={opt.id}
                       type="button"
                       onClick={() => setSelectedOption(opt.id)}
-                      className={`px-3 py-2 rounded-xl text-xs font-semibold text-left transition-all border cursor-pointer ${selectedOption === opt.id
-                        ? opt.correct
-                          ? 'bg-emerald-600 text-white border-emerald-600 shadow-2xs'
-                          : 'bg-rose-600 text-white border-rose-600 shadow-2xs'
-                        : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
-                        }`}
+                      className={`px-3.5 py-2.5 rounded-xl text-[13px] font-semibold text-left transition-colors border cursor-pointer ${
+                        selectedOption === opt.id
+                          ? opt.correct
+                            ? 'bg-emerald-800 text-white border-emerald-800'
+                            : 'bg-rose-700 text-white border-rose-700'
+                          : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-slate-400'
+                      }`}
                     >
                       {opt.label}
                     </button>
@@ -330,23 +302,24 @@ export default function BentoFeatures() {
 
                 {selectedOption !== null && (
                   <div
-                    className={`p-3 rounded-xl text-xs leading-relaxed transition-all ${selectedOption === 0
-                      ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
-                      : 'bg-amber-50 text-amber-900 border border-amber-200'
-                      }`}
+                    className={`p-3 rounded-xl text-[13px] leading-relaxed ${
+                      selectedOption === 0
+                        ? 'bg-emerald-50 text-emerald-950 border border-emerald-200'
+                        : 'bg-amber-50 text-amber-950 border border-amber-200'
+                    }`}
                   >
                     {selectedOption === 0 ? (
-                      <div className="flex items-start space-x-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                         <div>
-                          <strong>Tepat!</strong> Nun Sukun (نْ) bertemu huruf Ya (ي). Cara bacanya melebur disertai ghunnah (dengung 2 harakat).
+                          <strong>Tepat.</strong> Nun sukun (نْ) bertemu huruf ya (ي) dibaca melebur disertai dengung ghunnah 2 harakat.
                         </div>
                       </div>
                     ) : (
-                      <div className="flex items-start space-x-2">
-                        <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                      <div className="flex items-start gap-2">
+                        <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
                         <div>
-                          <strong>Kurang Tepat.</strong> Nun Sukun bertemu Ya (ي) adalah Idgham Bighunnah.
+                          <strong>Kurang tepat.</strong> Nun sukun bertemu huruf ya (ي) merupakan kaidah Idgham Bighunnah.
                         </div>
                       </div>
                     )}
@@ -355,18 +328,20 @@ export default function BentoFeatures() {
               </div>
             </div>
 
-            <div className="pt-5 border-t border-slate-100 flex items-center justify-between mt-4">
-              <span className="text-xs text-slate-500 font-medium">Silabus Tajwid Lengkap</span>
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+              <span className="text-[13px] text-slate-600 font-medium">
+                8 Kaidah Tajwid Interaktif
+              </span>
               <Link
                 to="/app/tajwid"
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-emerald-800 text-white font-bold text-xs transition-colors shadow-2xs"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-emerald-900 text-white font-semibold text-[13px] transition-colors"
               >
                 <span>Buka Tajwid Academy</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
-          </InteractiveCard>
-        </motion.div>
+          </div>
+        </div>
       </div>
     </section>
   );

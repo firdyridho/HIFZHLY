@@ -2,10 +2,15 @@
 @import "lenis/dist/lenis.css";
 
 @layer base {
+  html {
+    scroll-behavior: auto;
+    overflow-x: clip;
+  }
   body {
     font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
-    color: #1e293b;
-    background-color: #f8fafc;
+    color: #0f172a;
+    background-color: #faf9f6;
+    overflow-x: clip;
   }
 }
 

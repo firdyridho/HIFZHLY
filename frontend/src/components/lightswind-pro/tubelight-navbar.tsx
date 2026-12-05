@@ -1,13 +1,12 @@
 /**
- * LandingNavbar — editorial minimal header for the landing page.
- * Scrollspy, mobile drawer, logo + nav links + login/register.
- * No icon pills, no gradient bars, no tubelight lamp glows.
- * Active state: simple underline or bold text weight change.
+ * LandingNavbar — editorial header with unified breakpoints, scrollspy,
+ * Lenis anchor navigation, and live top reading-progress hairline.
  */
 import React, { useEffect, useState, useRef } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, X, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { lenisScrollTo } from "@/lib/lenis";
 
 export interface NavItem {
   name: string;
@@ -32,18 +31,28 @@ export function LandingNavbar({
   const [activeTab, setActiveTab] = useState(items[0]?.name || "");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
   const isClickingRef = useRef(false);
   const clickTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const rAFRef = useRef<number | null>(null);
 
-  // Scroll-aware background
+  // Scroll-aware header state + smooth reading progress
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 20);
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      setScrollProgress(Math.min(1, Math.max(0, y / maxScroll)));
+    };
     window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Auto-close mobile on resize/Escape
+  // Lock body scroll & close mobile drawer on resize/Escape
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") setIsMobileMenuOpen(false);
@@ -70,7 +79,7 @@ export function LandingNavbar({
       if (rAFRef.current !== null) cancelAnimationFrame(rAFRef.current);
 
       rAFRef.current = requestAnimationFrame(() => {
-        const scrollPos = window.scrollY + 120;
+        const scrollPos = window.scrollY + 140;
         const winH = window.innerHeight;
         const docH = document.documentElement.scrollHeight;
 
@@ -91,7 +100,9 @@ export function LandingNavbar({
             }
           }
         }
-        if (hashItems[0]) setActiveTab((p) => (p !== hashItems[0].name ? hashItems[0].name : p));
+        if (hashItems[0]) {
+          setActiveTab((p) => (p !== hashItems[0].name ? hashItems[0].name : p));
+        }
       });
     };
 
@@ -115,15 +126,13 @@ export function LandingNavbar({
   const handleNavClick = (e: React.MouseEvent, item: NavItem) => {
     if (item.url.startsWith("#")) {
       e.preventDefault();
-      const targetEl = document.getElementById(item.url.slice(1));
       setActiveTab(item.name);
       isClickingRef.current = true;
       if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
-      clickTimeoutRef.current = setTimeout(() => { isClickingRef.current = false; }, 800);
-      if (targetEl) {
-        const top = Math.max(0, targetEl.getBoundingClientRect().top + window.scrollY - 70);
-        window.scrollTo({ top, behavior: "smooth" });
-      }
+      clickTimeoutRef.current = setTimeout(() => {
+        isClickingRef.current = false;
+      }, 950);
+      lenisScrollTo(item.url, { offset: -72 });
     } else {
       setActiveTab(item.name);
     }
@@ -136,8 +145,10 @@ export function LandingNavbar({
       isClickingRef.current = true;
       setActiveTab(items[0]?.name || "");
       if (clickTimeoutRef.current) clearTimeout(clickTimeoutRef.current);
-      clickTimeoutRef.current = setTimeout(() => { isClickingRef.current = false; }, 800);
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      clickTimeoutRef.current = setTimeout(() => {
+        isClickingRef.current = false;
+      }, 950);
+      lenisScrollTo(0);
     }
     setIsMobileMenuOpen(false);
   };
@@ -146,17 +157,18 @@ export function LandingNavbar({
     <>
       <header
         className={cn(
-          "fixed top-0 left-0 right-0 z-50 w-full transition-all duration-300",
-          scrolled
-            ? "bg-white/95 backdrop-blur-md border-b border-slate-100 shadow-[0_1px_12px_rgba(0,0,0,0.04)]"
-            : "bg-transparent",
+          "fixed top-0 left-0 right-0 z-50 w-full transition-colors duration-200",
+          scrolled || isMobileMenuOpen
+            ? "bg-white text-slate-900"
+            : "bg-[#faf9f6] text-slate-900",
           className
         )}
       >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
-
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 h-16 flex items-center justify-between gap-4">
           {/* Brand */}
-          {brand ? brand : (
+          {brand ? (
+            brand
+          ) : (
             <Link
               to="/"
               onClick={handleBrandClick}
@@ -165,7 +177,7 @@ export function LandingNavbar({
               <img
                 src="/logo saja.png"
                 alt="Hifzhly"
-                className="w-8 h-8 object-contain transition-transform duration-300 group-hover:scale-105"
+                className="w-8 h-8 object-contain transition-transform duration-200 group-hover:scale-105"
               />
               <span className="font-black text-base tracking-tight text-slate-900">
                 Hifzhly
@@ -173,25 +185,28 @@ export function LandingNavbar({
             </Link>
           )}
 
-          {/* Desktop Nav — plain text links, active = emerald + weight */}
-          <nav className="hidden lg:flex items-center gap-1">
+          {/* Desktop Nav (>= 1024px) */}
+          <nav className="hidden lg:flex items-center gap-1" aria-label="Navigasi Utama">
             {items.map((item) => {
               const isActive = activeTab === item.name;
               const isRoute = !item.url.startsWith("#");
 
               const cls = cn(
-                "relative px-3 py-1.5 text-[13px] font-semibold transition-colors duration-150 rounded-md",
+                "relative px-3 py-1.5 text-[14px] font-semibold transition-colors duration-150 rounded-md whitespace-nowrap",
                 isActive
-                  ? "text-emerald-700"
-                  : "text-slate-500 hover:text-slate-900"
+                  ? "text-emerald-800"
+                  : "text-slate-600 hover:text-slate-900"
               );
 
               const inner = (
                 <>
                   {item.name}
-                  {isActive && (
-                    <span className="absolute bottom-0 left-3 right-3 h-[1.5px] bg-emerald-500 rounded-full" />
-                  )}
+                  <span
+                    className={cn(
+                      "absolute bottom-0 left-3 right-3 h-[2px] bg-emerald-700 transition-transform duration-200 origin-left",
+                      isActive ? "scale-x-100" : "scale-x-0"
+                    )}
+                  />
                 </>
               );
 
@@ -217,45 +232,72 @@ export function LandingNavbar({
             })}
           </nav>
 
-          {/* Desktop right actions */}
+          {/* Desktop right actions (>= 1024px unified with nav breakpoint) */}
           {rightActions && (
-            <div className="hidden md:flex items-center gap-3 shrink-0">
+            <div className="hidden lg:flex items-center gap-2 shrink-0">
               {rightActions}
             </div>
           )}
 
-          {/* Mobile hamburger */}
-          <button
-            type="button"
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 text-slate-700 hover:text-slate-900 transition-colors"
-            aria-label={isMobileMenuOpen ? "Tutup menu" : "Buka menu"}
-          >
-            {isMobileMenuOpen
-              ? <X className="w-5 h-5" />
-              : <Menu className="w-5 h-5" />
-            }
-          </button>
+          {/* Mobile & Tablet (< 1024px): Quick Primary Link + Hamburger */}
+          <div className="flex lg:hidden items-center gap-2 shrink-0">
+            <Link
+              to="/login"
+              className="px-3 py-1.5 text-[13px] font-semibold text-slate-700 hover:text-slate-900 transition-colors"
+            >
+              Masuk
+            </Link>
+            <Link
+              to="/register"
+              className="px-3.5 py-1.5 text-[13px] font-bold text-white bg-emerald-800 hover:bg-emerald-900 rounded-lg transition-colors"
+            >
+              Daftar
+            </Link>
+            <button
+              type="button"
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="p-2 -mr-1 text-slate-800 hover:text-emerald-800 transition-colors cursor-pointer"
+              aria-label={isMobileMenuOpen ? "Tutup menu" : "Buka menu"}
+              aria-expanded={isMobileMenuOpen}
+            >
+              {isMobileMenuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
+            </button>
+          </div>
         </div>
 
-        {/* Mobile drawer */}
+        {/* Live Scroll Reading Progress Track */}
+        <div className="w-full h-[2px] bg-slate-200/70 overflow-hidden">
+          <div
+            className="h-full bg-emerald-700 origin-left transition-transform duration-75 ease-linear"
+            style={{ transform: `scaleX(${scrollProgress})` }}
+          />
+        </div>
+
+        {/* Mobile & Tablet Drawer (< 1024px) */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-100 bg-white/98 backdrop-blur-xl px-5 py-5 shadow-xl">
-            <div className="space-y-1">
+          <div className="lg:hidden bg-white px-4 sm:px-6 py-5 max-h-[calc(100dvh-4rem)] overflow-y-auto ring-1 ring-slate-900/5">
+            <nav className="space-y-1" aria-label="Menu Mobile">
               {items.map((item) => {
                 const isActive = activeTab === item.name;
                 const isRoute = !item.url.startsWith("#");
                 const cls = cn(
-                  "block px-4 py-3 text-sm font-semibold rounded-lg transition-colors",
+                  "block px-4 py-3 text-base font-semibold rounded-xl transition-colors",
                   isActive
-                    ? "text-emerald-700 bg-emerald-50"
-                    : "text-slate-700 hover:bg-slate-50"
+                    ? "text-emerald-900 bg-emerald-50"
+                    : "text-slate-800 hover:bg-slate-100"
                 );
                 return isRoute ? (
                   <Link
                     key={item.name}
                     to={item.url}
-                    onClick={() => { setActiveTab(item.name); setIsMobileMenuOpen(false); }}
+                    onClick={() => {
+                      setActiveTab(item.name);
+                      setIsMobileMenuOpen(false);
+                    }}
                     className={cls}
                   >
                     {item.name}
@@ -271,15 +313,31 @@ export function LandingNavbar({
                   </a>
                 );
               })}
-            </div>
-            {rightActions && (
-              <div
-                className="mt-4 pt-4 border-t border-slate-100 flex flex-col gap-2"
+            </nav>
+
+            <div className="mt-5 pt-4 bg-slate-50 rounded-2xl p-3 flex flex-col gap-2">
+              <Link
+                to="/download"
                 onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full text-center py-2.5 rounded-xl bg-white text-slate-800 font-semibold text-sm hover:bg-slate-100 transition-colors"
               >
-                {rightActions}
-              </div>
-            )}
+                Unduh Aplikasi Android / Web
+              </Link>
+              <Link
+                to="/login"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full text-center py-2.5 rounded-xl bg-white text-slate-800 font-semibold text-sm hover:bg-slate-100 transition-colors"
+              >
+                Masuk Akun Santri
+              </Link>
+              <Link
+                to="/register"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className="w-full text-center py-3 rounded-xl bg-emerald-800 text-white font-bold text-sm hover:bg-emerald-900 transition-colors"
+              >
+                Mulai Murojaah Gratis
+              </Link>
+            </div>
           </div>
         )}
       </header>
@@ -287,7 +345,7 @@ export function LandingNavbar({
       {/* Mobile backdrop */}
       {isMobileMenuOpen && (
         <div
-          className="fixed inset-0 z-40 lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-950/35 lg:hidden"
           onClick={() => setIsMobileMenuOpen(false)}
           aria-hidden="true"
         />

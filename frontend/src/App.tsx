@@ -1,12 +1,33 @@
 import { useEffect } from 'react';
-import { BrowserRouter } from 'react-router-dom';
-import Lenis from 'lenis';
+import { BrowserRouter, useLocation } from 'react-router-dom';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import AppRoutes from './routes';
 import { initNativeAppShell } from './lib/capacitorBridge';
 import AppUpdateBanner from './components/common/AppUpdateBanner';
 import CleanSplashScreen from './components/common/CleanSplashScreen';
 import ActiveAlarmBanner from './components/common/ActiveAlarmBanner';
 import { startAlarmMonitor } from './lib/alarmService';
+import { initGlobalLenis, destroyGlobalLenis, lenisScrollTo } from './lib/lenis';
+
+function ScrollManager() {
+  const { pathname, hash } = useLocation();
+
+  useEffect(() => {
+    if (hash) {
+      const timer = setTimeout(() => {
+        lenisScrollTo(hash, { offset: -72 });
+      }, 120);
+      return () => clearTimeout(timer);
+    }
+    lenisScrollTo(0, { immediate: true });
+    const refreshId = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => cancelAnimationFrame(refreshId);
+  }, [pathname, hash]);
+
+  return null;
+}
 
 export default function App() {
   useEffect(() => {
@@ -16,19 +37,8 @@ export default function App() {
     // Start background alarm monitor for active sessions
     startAlarmMonitor();
 
-    // Initialize Lenis for smooth inertial scrolling
-    const lenis = new Lenis({
-      duration: 1.1,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      touchMultiplier: 1.5,
-    });
-
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-    const rafId = requestAnimationFrame(raf);
+    // Initialize unified global Lenis + GSAP ScrollTrigger engine
+    initGlobalLenis();
 
     // Global Auth Navigation Guard: Mencegah back-navigation ke dashboard setelah logout
     const checkAuthOnNavigation = () => {
@@ -48,8 +58,7 @@ export default function App() {
     window.addEventListener('pageshow', checkAuthOnNavigation);
 
     return () => {
-      cancelAnimationFrame(rafId);
-      lenis.destroy();
+      destroyGlobalLenis();
       window.removeEventListener('popstate', checkAuthOnNavigation);
       window.removeEventListener('pageshow', checkAuthOnNavigation);
     };
@@ -57,6 +66,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <ScrollManager />
       <CleanSplashScreen />
       <AppRoutes />
       <ActiveAlarmBanner />
